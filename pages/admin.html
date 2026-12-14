@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Painel Administrativo — Alu Beauty</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" type="image/svg+xml" href="/assets/img/alu-icon.png" />
+  </head>
+  <body class="font-[Poppins] bg-rose-50/60 text-gray-800 min-h-screen">
+    <!-- TELA DE VERIFICAÇÃO DE SESSÃO -->
+    <div id="auth-loading" class="min-h-screen flex items-center justify-center p-4">
+      <div class="text-center text-sm text-gray-500">
+        Verificando sessão administrativa...
+      </div>
+    </div>
+
+    <!-- PAINEL LOGADO -->
+    <div id="panel-view" class="hidden min-h-screen flex flex-col">
+      <header class="bg-white border-b border-rose-100 px-6 py-4 flex flex-wrap justify-between items-center gap-4">
+        <div class="flex items-center gap-3">
+          <span class="font-[Playfair_Display] text-2xl font-bold text-rose-700">Alu Beauty</span>
+          <span class="text-xs bg-rose-100 text-rose-700 px-2.5 py-1 rounded-full font-medium">Painel Admin</span>
+        </div>
+        <div class="flex items-center gap-4 text-sm">
+          <a href="/" target="_blank" class="text-gray-600 hover:text-rose-600">Ver Site</a>
+          <span id="adminNome" class="font-medium text-gray-800"></span>
+          <button id="btnLogout" class="px-4 py-1.5 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700">Sair</button>
+        </div>
+      </header>
+
+      <!-- Navegação de Abas -->
+      <nav class="bg-white border-b border-rose-100 px-6 flex gap-2 overflow-x-auto">
+        <button data-tab="dashboard" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-rose-500 text-rose-600 whitespace-nowrap">Dashboard</button>
+        <button data-tab="agenda" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-gray-600 hover:text-rose-600 whitespace-nowrap">Agenda</button>
+        <button data-tab="servicos" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-gray-600 hover:text-rose-600 whitespace-nowrap">Serviços</button>
+        <button data-tab="clientes" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-gray-600 hover:text-rose-600 whitespace-nowrap">Clientes (CRM)</button>
+        <button data-tab="bloqueios" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-gray-600 hover:text-rose-600 whitespace-nowrap">Bloqueios & Horários</button>
+        <button data-tab="depoimentos" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-gray-600 hover:text-rose-600 whitespace-nowrap">Depoimentos</button>
+        <button data-tab="emails" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-gray-600 hover:text-rose-600 whitespace-nowrap">Log de E-mails</button>
+      </nav>
+
+      <main class="flex-1 container mx-auto px-6 py-8 max-w-6xl">
+        <!-- ABA DASHBOARD -->
+        <section id="tab-dashboard" class="tab-section space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <h2 class="text-xl font-bold text-gray-900">Resumo Financeiro & Operacional</h2>
+            <div class="flex items-center gap-3">
+              <input type="month" id="dashMes" class="px-3 py-2 rounded-lg border border-gray-200 bg-white text-sm" />
+              <button id="btnRodarLembretes" class="px-4 py-2 bg-rose-500 hover:bg-rose-600 text-white rounded-lg text-sm font-medium">
+                Disparar Lembretes 24h
+              </button>
+            </div>
+          </div>
+
+          <div id="kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+          <div class="bg-white rounded-2xl p-6 border border-rose-100 shadow-sm">
+            <h3 class="font-semibold text-gray-800 mb-4">Serviços Mais Procurados no Mês</h3>
+            <div id="top-servicos-box" class="space-y-2 text-sm text-gray-600"></div>
+          </div>
+        </section>
+
+        <!-- ABA AGENDA (com filtros por período: Hoje, Semana, Mês, Intervalo e Busca) -->
+        <section id="tab-agenda" class="tab-section hidden space-y-4">
+          <div class="flex flex-wrap gap-3 items-center justify-between">
+            <h2 class="text-xl font-bold text-gray-900">Agenda de Atendimentos</h2>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-periodo="hoje" class="periodo-btn px-3 py-1.5 rounded-full text-xs font-medium bg-rose-100 text-rose-700 hover:bg-rose-200">Hoje</button>
+              <button type="button" data-periodo="semana" class="periodo-btn px-3 py-1.5 rounded-full text-xs font-medium bg-rose-100 text-rose-700 hover:bg-rose-200">Esta Semana</button>
+              <button type="button" data-periodo="mes" class="periodo-btn px-3 py-1.5 rounded-full text-xs font-medium bg-rose-100 text-rose-700 hover:bg-rose-200">Este Mês</button>
+              <button type="button" data-periodo="todos" class="periodo-btn px-3 py-1.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700 hover:bg-gray-200">Todos</button>
+            </div>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl border border-rose-100 flex flex-wrap gap-3 items-end">
+            <div>
+              <label class="block text-xs text-gray-500 mb-1">De</label>
+              <input type="date" id="filtroDataInicio" class="px-3 py-2 rounded-lg border border-gray-200 bg-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-gray-500 mb-1">Até</label>
+              <input type="date" id="filtroDataFim" class="px-3 py-2 rounded-lg border border-gray-200 bg-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-gray-500 mb-1">Status</label>
+              <select id="filtroStatus" class="px-3 py-2 rounded-lg border border-gray-200 bg-white text-sm">
+                <option value="">Todos</option>
+                <option value="pendente">Pendente</option>
+                <option value="confirmado">Confirmado</option>
+                <option value="concluido">Concluído</option>
+                <option value="cancelado">Cancelado</option>
+                <option value="faltou">Faltou</option>
+              </select>
+            </div>
+            <div class="flex-1 min-w-[180px]">
+              <label class="block text-xs text-gray-500 mb-1">Buscar cliente ou serviço</label>
+              <input type="text" id="filtroBusca" placeholder="Nome, e-mail ou procedimento..." class="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm" />
+            </div>
+            <button id="btnFiltrarAgenda" class="px-4 py-2 bg-rose-500 hover:bg-rose-600 text-white rounded-lg text-sm font-medium">Filtrar</button>
+            <button id="btnLimparFiltro" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-sm">Limpar</button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-rose-100 shadow-sm overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-rose-50 text-rose-900">
+                <tr>
+                  <th class="p-4">Data / Hora</th>
+                  <th class="p-4">Cliente</th>
+                  <th class="p-4">Serviço</th>
+                  <th class="p-4">Status</th>
+                  <th class="p-4">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tabela-agenda" class="divide-y divide-gray-100"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ABA SERVIÇOS (Criar + Editar + Ativar/Desativar + Excluir) -->
+        <section id="tab-servicos" class="tab-section hidden space-y-6">
+          <h2 class="text-xl font-bold text-gray-900">Gerenciar Serviços</h2>
+          <form id="formNovoServico" class="bg-white p-6 rounded-2xl border border-rose-100 grid grid-cols-1 md:grid-cols-6 gap-3">
+            <input type="text" id="srvNome" required placeholder="Nome do procedimento" class="px-3 py-2 rounded-lg border border-gray-200 text-sm md:col-span-2" />
+            <input type="number" id="srvDuracao" required min="10" step="5" placeholder="Duração (min)" class="px-3 py-2 rounded-lg border border-gray-200 text-sm" />
+            <input type="number" id="srvPreco" required min="0" step="0.01" placeholder="Preço (R$)" class="px-3 py-2 rounded-lg border border-gray-200 text-sm" />
+            <input type="text" id="srvIcone" value="feather" placeholder="Ícone Feather (ex: droplet)" class="px-3 py-2 rounded-lg border border-gray-200 text-sm" />
+            <label class="flex items-center gap-2 text-xs text-gray-700 px-2">
+              <input type="checkbox" id="srvDestaque" checked /> Destaque Home
+            </label>
+            <input type="text" id="srvDesc" required placeholder="Descrição breve exibida no site" class="px-3 py-2 rounded-lg border border-gray-200 text-sm md:col-span-5" />
+            <button type="submit" class="px-4 py-2 bg-rose-500 hover:bg-rose-600 text-white rounded-lg text-sm font-medium">Adicionar</button>
+          </form>
+          <div id="lista-servicos-admin" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- ABA CLIENTES (CRM + Histórico detalhado) -->
+        <section id="tab-clientes" class="tab-section hidden space-y-4">
+          <h2 class="text-xl font-bold text-gray-900">Clientes & Histórico (Mini-CRM)</h2>
+          <div id="lista-clientes" class="space-y-3"></div>
+        </section>
+
+        <!-- ABA BLOQUEIOS & HORÁRIOS DE FUNCIONAMENTO -->
+        <section id="tab-bloqueios" class="tab-section hidden space-y-8">
+          <!-- Editor de Horários da Semana -->
+          <div class="bg-white p-6 rounded-2xl border border-rose-100 shadow-sm space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-3">
+              <div>
+                <h2 class="text-xl font-bold text-gray-900">Horário de Funcionamento Semanal</h2>
+                <p class="text-xs text-gray-500">Define o expediente e o intervalo de almoço usados para calcular os horários livres.</p>
+              </div>
+              <button id="btnSalvarHorarios" class="px-5 py-2 bg-rose-500 hover:bg-rose-600 text-white rounded-lg text-sm font-medium">
+                Salvar Expediente
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-rose-50 text-rose-900 text-xs">
+                  <tr>
+                    <th class="p-3">Dia</th>
+                    <th class="p-3">Aberto?</th>
+                    <th class="p-3">Abertura</th>
+                    <th class="p-3">Fechamento</th>
+                    <th class="p-3">Almoço Início</th>
+                    <th class="p-3">Almoço Fim</th>
+                  </tr>
+                </thead>
+                <tbody id="tabela-horarios" class="divide-y divide-gray-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Bloqueios Pontuais -->
+          <div class="space-y-4">
+            <h2 class="text-xl font-bold text-gray-900">Bloqueios Pontuais (Folgas, Feriados e Imprevistos)</h2>
+            <form id="formBloqueio" class="bg-white p-6 rounded-2xl border border-rose-100 grid grid-cols-1 md:grid-cols-6 gap-3 items-center">
+              <input type="date" id="bloqData" required class="px-3 py-2 rounded-lg border border-gray-200 text-sm" />
+              <label class="flex items-center gap-2 text-sm">
+                <input type="checkbox" id="bloqDiaInteiro" checked /> Dia inteiro
+              </label>
+              <input type="time" id="bloqInicio" disabled class="px-3 py-2 rounded-lg border border-gray-200 text-sm bg-gray-50" />
+              <input type="time" id="bloqFim" disabled class="px-3 py-2 rounded-lg border border-gray-200 text-sm bg-gray-50" />
+              <input type="text" id="bloqMotivo" placeholder="Motivo (ex: Feriado)" class="px-3 py-2 rounded-lg border border-gray-200 text-sm" />
+              <button type="submit" class="px-4 py-2 bg-rose-500 hover:bg-rose-600 text-white rounded-lg text-sm font-medium">Bloquear</button>
+            </form>
+            <div id="lista-bloqueios" class="space-y-2"></div>
+          </div>
+        </section>
+
+        <!-- ABA DEPOIMENTOS -->
+        <section id="tab-depoimentos" class="tab-section hidden space-y-4">
+          <h2 class="text-xl font-bold text-gray-900">Moderação de Depoimentos</h2>
+          <div id="lista-depoimentos-admin" class="space-y-3"></div>
+        </section>
+
+        <!-- ABA EMAILS -->
+        <section id="tab-emails" class="tab-section hidden space-y-4">
+          <h2 class="text-xl font-bold text-gray-900">Últimos E-mails Disparados</h2>
+          <div class="bg-white rounded-2xl border border-rose-100 overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-rose-50 text-rose-900">
+                <tr>
+                  <th class="p-3">Data</th>
+                  <th class="p-3">Destinatário</th>
+                  <th class="p-3">Assunto</th>
+                  <th class="p-3">Tipo</th>
+                  <th class="p-3">Status</th>
+                </tr>
+              </thead>
+              <tbody id="tabela-emails" class="divide-y divide-gray-100"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- MODAL EDITAR SERVIÇO -->
+    <div id="modal-editar-servico" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+      <div class="bg-white max-w-lg w-full rounded-2xl p-6 shadow-xl space-y-4">
+        <div class="flex justify-between items-center">
+          <h3 class="text-lg font-bold text-gray-900">Editar Serviço</h3>
+          <button type="button" onclick="fecharModalServico()" class="text-gray-400 hover:text-gray-700 text-xl">&times;</button>
+        </div>
+        <form id="formEditarServico" class="space-y-3">
+          <input type="hidden" id="editSrvId" />
+          <div>
+            <label class="block text-xs text-gray-600 mb-1">Nome</label>
+            <input type="text" id="editSrvNome" required class="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs text-gray-600 mb-1">Descrição</label>
+            <textarea id="editSrvDesc" rows="3" required class="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm"></textarea>
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs text-gray-600 mb-1">Duração (min)</label>
+              <input type="number" id="editSrvDuracao" min="10" step="5" required class="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-gray-600 mb-1">Preço (R$)</label>
+              <input type="number" id="editSrvPreco" min="0" step="0.01" required class="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-gray-600 mb-1">Ícone Feather</label>
+              <input type="text" id="editSrvIcone" class="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm" />
+            </div>
+          </div>
+          <div class="flex gap-6 pt-1 text-sm">
+            <label class="flex items-center gap-2"><input type="checkbox" id="editSrvAtivo" /> Serviço ativo</label>
+            <label class="flex items-center gap-2"><input type="checkbox" id="editSrvDestaque" /> Destaque na Home</label>
+          </div>
+          <div class="flex justify-end gap-2 pt-3 border-t border-gray-100">
+            <button type="button" onclick="fecharModalServico()" class="px-4 py-2 rounded-lg bg-gray-100 text-gray-700 text-sm">Cancelar</button>
+            <button type="submit" class="px-5 py-2 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-sm font-medium">Salvar Alterações</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL HISTÓRICO DA CLIENTE (CRM) -->
+    <div id="modal-historico-cliente" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+      <div class="bg-white max-w-2xl w-full rounded-2xl p-6 shadow-xl space-y-4 max-h-[85vh] flex flex-col">
+        <div class="flex justify-between items-start border-b border-gray-100 pb-3">
+          <div>
+            <h3 id="histClienteNome" class="text-lg font-bold text-gray-900">Histórico da Cliente</h3>
+            <p id="histClienteContato" class="text-xs text-gray-500"></p>
+          </div>
+          <button type="button" onclick="fecharModalHistorico()" class="text-gray-400 hover:text-gray-700 text-xl">&times;</button>
+        </div>
+        <div id="histClienteLista" class="overflow-y-auto space-y-2 flex-1 text-sm"></div>
+      </div>
+    </div>
+
+    <script>
+      const IS_LOCAL_STATIC =
+        window.location.port === "5500" || window.location.protocol === "file:";
+      const API_BASE = IS_LOCAL_STATIC ? "http://localhost:5000/api" : "/api";
+      const LOGIN_URL = IS_LOCAL_STATIC ? "/pages/login.html" : "/admin/login";
+
+      const DIAS_SEMANA = [
+        "Segunda-feira",
+        "Terça-feira",
+        "Quarta-feira",
+        "Quinta-feira",
+        "Sexta-feira",
+        "Sábado",
+        "Domingo",
+      ];
+
+      let authToken = localStorage.getItem("alu_admin_token") || "";
+      let servicosAdminCache = [];
+
+      function escapeHtml(s) {
+        return String(s ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function formatBRL(v) {
+        return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+      }
+
+      function formatISODateLocal(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+
+      async function apiFetch(path, options = {}) {
+        const headers = { ...(options.headers || {}), Authorization: `Bearer ${authToken}` };
+        if (options.body && !headers["Content-Type"]) {
+          headers["Content-Type"] = "application/json";
+        }
+        const resp = await fetch(`${API_BASE}${path}`, { ...options, headers });
+        if (resp.status === 401) {
+          fazerLogout();
+          throw new Error("Sessão expirada");
+        }
+        return resp;
+      }
+
+      function fazerLogout() {
+        authToken = "";
+        localStorage.removeItem("alu_admin_token");
+        window.location.replace(LOGIN_URL);
+      }
+
+      async function abrirPainel() {
+        try {
+          const resp = await apiFetch("/admin/me");
+          const data = await resp.json();
+          document.getElementById("adminNome").textContent = data.admin.nome;
+          document.getElementById("auth-loading").classList.add("hidden");
+          document.getElementById("panel-view").classList.remove("hidden");
+          document.getElementById("dashMes").value = new Date().toISOString().slice(0, 7);
+          carregarDashboard();
+        } catch (e) {
+          fazerLogout();
+        }
+      }
+
+      document.getElementById("btnLogout").addEventListener("click", fazerLogout);
+
+      // Troca de Abas
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach((b) => {
+            b.classList.remove("border-rose-500", "text-rose-600");
+            b.classList.add("border-transparent", "text-gray-600");
+          });
+          btn.classList.add("border-rose-500", "text-rose-600");
+          btn.classList.remove("border-transparent", "text-gray-600");
+
+          document.querySelectorAll(".tab-section").forEach((s) => s.classList.add("hidden"));
+          document.getElementById(`tab-${btn.dataset.tab}`).classList.remove("hidden");
+
+          const loaders = {
+            dashboard: carregarDashboard,
+            agenda: carregarAgenda,
+            servicos: carregarServicosAdmin,
+            clientes: carregarClientes,
+            bloqueios: () => {
+              carregarHorariosSemana();
+              carregarBloqueios();
+            },
+            depoimentos: carregarDepoimentosAdmin,
+            emails: carregarEmails,
+          };
+          loaders[btn.dataset.tab]?.();
+        });
+      });
+
+      // ===================== DASHBOARD =====================
+      async function carregarDashboard() {
+        const mes = document.getElementById("dashMes").value;
+        const resp = await apiFetch(`/admin/dashboard?mes=${encodeURIComponent(mes)}`);
+        const d = await resp.json();
+
+        document.getElementById("kpi-grid").innerHTML = `
+          <div class="bg-white p-5 rounded-2xl border border-rose-100">
+            <div class="text-xs text-gray-500 uppercase">Faturamento Concluído</div>
+            <div class="text-2xl font-bold text-emerald-600 mt-1">${formatBRL(d.faturamento_realizado)}</div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-rose-100">
+            <div class="text-xs text-gray-500 uppercase">Previsto (Ativos)</div>
+            <div class="text-2xl font-bold text-rose-600 mt-1">${formatBRL(d.faturamento_previsto)}</div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-rose-100">
+            <div class="text-xs text-gray-500 uppercase">Agendamentos no Mês</div>
+            <div class="text-2xl font-bold text-gray-900 mt-1">${d.total_agendamentos}</div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-rose-100">
+            <div class="text-xs text-gray-500 uppercase">Taxa Cancelamento/Falta</div>
+            <div class="text-2xl font-bold text-amber-600 mt-1">${d.taxa_cancelamento_pct}%</div>
+          </div>`;
+
+        document.getElementById("top-servicos-box").innerHTML = d.top_servicos.length
+          ? d.top_servicos
+              .map(
+                (s) => `
+              <div class="flex justify-between py-2 border-b border-gray-100">
+                <span>${escapeHtml(s.nome)}</span>
+                <span class="font-medium">${s.quantidade}x • ${formatBRL(s.receita)} concluído</span>
+              </div>`
+              )
+              .join("")
+          : "<p>Nenhum agendamento registrado neste mês.</p>";
+      }
+
+      document.getElementById("dashMes").addEventListener("change", carregarDashboard);
+      document.getElementById("btnRodarLembretes").addEventListener("click", async () => {
+        const resp = await apiFetch("/admin/lembretes/executar", { method: "POST" });
+        const d = await resp.json();
+        alert(d.mensagem);
+      });
+
+      // ===================== AGENDA =====================
+      document.querySelectorAll(".periodo-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const tipo = btn.dataset.periodo;
+          const hoje = new Date();
+          const inicioEl = document.getElementById("filtroDataInicio");
+          const fimEl = document.getElementById("filtroDataFim");
+
+          if (tipo === "hoje") {
+            const iso = formatISODateLocal(hoje);
+            inicioEl.value = iso;
+            fimEl.value = iso;
+          } else if (tipo === "semana") {
+            const diaSemana = hoje.getDay(); // 0=Dom..6=Sab
+            const diffSeg = diaSemana === 0 ? -6 : 1 - diaSemana;
+            const seg = new Date(hoje);
+            seg.setDate(hoje.getDate() + diffSeg);
+            const dom = new Date(seg);
+            dom.setDate(seg.getDate() + 6);
+            inicioEl.value = formatISODateLocal(seg);
+            fimEl.value = formatISODateLocal(dom);
+          } else if (tipo === "mes") {
+            const first = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+            const last = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0);
+            inicioEl.value = formatISODateLocal(first);
+            fimEl.value = formatISODateLocal(last);
+          } else {
+            inicioEl.value = "";
+            fimEl.value = "";
+          }
+          carregarAgenda();
+        });
+      });
+
+      async function carregarAgenda() {
+        const dataInicio = document.getElementById("filtroDataInicio").value;
+        const dataFim = document.getElementById("filtroDataFim").value;
+        const status = document.getElementById("filtroStatus").value;
+        const busca = document.getElementById("filtroBusca").value.trim();
+
+        const params = new URLSearchParams();
+        if (dataInicio) params.set("data_inicio", dataInicio);
+        if (dataFim) params.set("data_fim", dataFim);
+        if (status) params.set("status", status);
+        if (busca) params.set("busca", busca);
+
+        const resp = await apiFetch(`/admin/agendamentos?${params.toString()}`);
+        const lista = await resp.json();
+        const tbody = document.getElementById("tabela-agenda");
+
+        if (!lista.length) {
+          tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-gray-500">Nenhum agendamento encontrado para este filtro.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = lista
+          .map((ag) => {
+            const [y, m, d] = ag.data.split("-");
+            return `
+            <tr>
+              <td class="p-4 whitespace-nowrap">
+                <div class="font-semibold">${d}/${m}/${y}</div>
+                <div class="text-xs text-gray-500">${ag.hora_inicio} - ${ag.hora_fim}</div>
+              </td>
+              <td class="p-4">
+                <div class="font-medium">${escapeHtml(ag.cliente_nome)}</div>
+                <div class="text-xs text-gray-500">${escapeHtml(ag.cliente_email)} • ${escapeHtml(ag.cliente_telefone)}</div>
+                ${ag.observacoes ? `<div class="text-xs text-amber-700 mt-0.5">Obs: ${escapeHtml(ag.observacoes)}</div>` : ""}
+              </td>
+              <td class="p-4">
+                <div>${escapeHtml(ag.servico_nome)}</div>
+                <div class="text-xs text-rose-600">${formatBRL(ag.preco_no_agendamento)}</div>
+              </td>
+              <td class="p-4">
+                <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-rose-100 text-rose-800 uppercase">${escapeHtml(ag.status)}</span>
+              </td>
+              <td class="p-4">
+                <select onchange="mudarStatus(${ag.id}, this.value)" class="px-2 py-1 border rounded-lg text-xs bg-white">
+                  ${["pendente", "confirmado", "concluido", "cancelado", "faltou"]
+                    .map((st) => `<option value="${st}" ${st === ag.status ? "selected" : ""}>${st}</option>`)
+                    .join("")}
+                </select>
+              </td>
+            </tr>`;
+          })
+          .join("");
+      }
+
+      window.mudarStatus = async (id, status) => {
+        await apiFetch(`/admin/agendamentos/${id}/status`, {
+          method: "PATCH",
+          body: JSON.stringify({ status }),
+        });
+        carregarAgenda();
+      };
+
+      document.getElementById("btnFiltrarAgenda").addEventListener("click", carregarAgenda);
+      document.getElementById("btnLimparFiltro").addEventListener("click", () => {
+        document.getElementById("filtroDataInicio").value = "";
+        document.getElementById("filtroDataFim").value = "";
+        document.getElementById("filtroStatus").value = "";
+        document.getElementById("filtroBusca").value = "";
+        carregarAgenda();
+      });
+
+      // ===================== SERVIÇOS (CRUD COMPLETO) =====================
+      async function carregarServicosAdmin() {
+        const resp = await apiFetch("/admin/servicos");
+        servicosAdminCache = await resp.json();
+        document.getElementById("lista-servicos-admin").innerHTML = servicosAdminCache
+          .map(
+            (s) => `
+          <div class="bg-white p-5 rounded-2xl border border-rose-100 flex justify-between items-start gap-4">
+            <div>
+              <div class="font-semibold text-gray-900">
+                ${escapeHtml(s.nome)}
+                ${!s.ativo ? '<span class="text-xs text-red-500 ml-1">(Inativo)</span>' : ""}
+                ${s.destaque ? '<span class="text-[11px] bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full ml-1">Home</span>' : ""}
+              </div>
+              <div class="text-xs text-rose-600 font-medium">${formatBRL(s.preco)} • ${s.duracao_min} min • ícone: ${escapeHtml(s.icone)}</div>
+              <p class="text-xs text-gray-500 mt-1">${escapeHtml(s.descricao)}</p>
+            </div>
+            <div class="flex flex-col gap-1.5 shrink-0">
+              <button onclick="abrirModalEditarServico(${s.id})" class="px-3 py-1.5 text-xs rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-medium">
+                Editar
+              </button>
+              <button onclick="toggleServico(${s.id}, ${s.ativo ? "false" : "true"})"
+                class="px-3 py-1.5 text-xs rounded-lg ${s.ativo ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-700"}">
+                ${s.ativo ? "Desativar" : "Ativar"}
+              </button>
+              <button onclick="excluirServico(${s.id})" class="px-3 py-1.5 text-xs rounded-lg bg-red-50 hover:bg-red-100 text-red-600">
+                Excluir
+              </button>
+            </div>
+          </div>`
+          )
+          .join("");
+      }
+
+      window.abrirModalEditarServico = (id) => {
+        const s = servicosAdminCache.find((item) => item.id === id);
+        if (!s) return;
+        document.getElementById("editSrvId").value = s.id;
+        document.getElementById("editSrvNome").value = s.nome;
+        document.getElementById("editSrvDesc").value = s.descricao;
+        document.getElementById("editSrvDuracao").value = s.duracao_min;
+        document.getElementById("editSrvPreco").value = s.preco;
+        document.getElementById("editSrvIcone").value = s.icone || "feather";
+        document.getElementById("editSrvAtivo").checked = Boolean(s.ativo);
+        document.getElementById("editSrvDestaque").checked = Boolean(s.destaque);
+        document.getElementById("modal-editar-servico").classList.remove("hidden");
+      };
+
+      window.fecharModalServico = () => {
+        document.getElementById("modal-editar-servico").classList.add("hidden");
+      };
+
+      document.getElementById("formEditarServico").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const id = document.getElementById("editSrvId").value;
+        await apiFetch(`/admin/servicos/${id}`, {
+          method: "PUT",
+          body: JSON.stringify({
+            nome: document.getElementById("editSrvNome").value.trim(),
+            descricao: document.getElementById("editSrvDesc").value.trim(),
+            duracao_min: Number(document.getElementById("editSrvDuracao").value),
+            preco: Number(document.getElementById("editSrvPreco").value),
+            icone: document.getElementById("editSrvIcone").value.trim() || "feather",
+            ativo: document.getElementById("editSrvAtivo").checked,
+            destaque: document.getElementById("editSrvDestaque").checked,
+          }),
+        });
+        fecharModalServico();
+        carregarServicosAdmin();
+      });
+
+      window.toggleServico = async (id, ativo) => {
+        await apiFetch(`/admin/servicos/${id}`, {
+          method: "PUT",
+          body: JSON.stringify({ ativo }),
+        });
+        carregarServicosAdmin();
+      };
+
+      window.excluirServico = async (id) => {
+        if (!confirm("Remover este serviço? (Se já tiver agendamentos no histórico, ele será apenas desativado.)")) return;
+        const resp = await apiFetch(`/admin/servicos/${id}`, { method: "DELETE" });
+        const d = await resp.json();
+        alert(d.mensagem || "Atualizado.");
+        carregarServicosAdmin();
+      };
+
+      document.getElementById("formNovoServico").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        await apiFetch("/admin/servicos", {
+          method: "POST",
+          body: JSON.stringify({
+            nome: document.getElementById("srvNome").value.trim(),
+            duracao_min: Number(document.getElementById("srvDuracao").value),
+            preco: Number(document.getElementById("srvPreco").value),
+            icone: document.getElementById("srvIcone").value.trim() || "feather",
+            destaque: document.getElementById("srvDestaque").checked,
+            descricao: document.getElementById("srvDesc").value.trim(),
+          }),
+        });
+        e.target.reset();
+        document.getElementById("srvIcone").value = "feather";
+        document.getElementById("srvDestaque").checked = true;
+        carregarServicosAdmin();
+      });
+
+      // ===================== CLIENTES CRM + HISTÓRICO =====================
+      async function carregarClientes() {
+        const resp = await apiFetch("/admin/clientes");
+        const clientes = await resp.json();
+        document.getElementById("lista-clientes").innerHTML = clientes.length
+          ? clientes
+              .map(
+                (c) => `
+              <div class="bg-white p-5 rounded-2xl border border-rose-100 flex flex-col md:flex-row justify-between md:items-center gap-4">
+                <div class="space-y-2 flex-1">
+                  <div class="font-semibold text-gray-900">${escapeHtml(c.nome)}</div>
+                  <div class="text-xs text-gray-500">
+                    ${escapeHtml(c.email)} • ${escapeHtml(c.telefone)} • ${c.total_agendamentos} agendamento(s)
+                    ${c.ultimo_agendamento ? `• Último: ${escapeHtml(c.ultimo_agendamento)}` : ""}
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    <input id="obs-cli-${c.id}" type="text" value="${escapeHtml(c.observacoes)}"
+                      placeholder="Anotações internas (alergias, tipo de pele, preferências)..."
+                      class="px-3 py-1.5 text-xs rounded-lg border border-gray-200 flex-1 min-w-[240px]" />
+                    <button onclick="salvarObsCliente(${c.id})" class="px-3 py-1.5 text-xs bg-rose-500 hover:bg-rose-600 text-white rounded-lg">
+                      Salvar nota
+                    </button>
+                  </div>
+                </div>
+                <button onclick="verHistoricoCliente(${c.id})" class="px-4 py-2 text-xs rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-medium shrink-0">
+                  Ver histórico
+                </button>
+              </div>`
+              )
+              .join("")
+          : `<p class="text-sm text-gray-500">Nenhuma cliente cadastrada ainda.</p>`;
+      }
+
+      window.salvarObsCliente = async (id) => {
+        const observacoes = document.getElementById(`obs-cli-${id}`).value;
+        await apiFetch(`/admin/clientes/${id}`, {
+          method: "PATCH",
+          body: JSON.stringify({ observacoes }),
+        });
+        alert("Observações salvas!");
+      };
+
+      window.verHistoricoCliente = async (id) => {
+        const resp = await apiFetch(`/admin/clientes/${id}`);
+        const cli = await resp.json();
+        document.getElementById("histClienteNome").textContent = cli.nome;
+        document.getElementById("histClienteContato").textContent = `${cli.email} • ${cli.telefone}`;
+
+        const listaEl = document.getElementById("histClienteLista");
+        if (!cli.historico || !cli.historico.length) {
+          listaEl.innerHTML = `<p class="text-gray-500 py-4 text-center">Nenhum procedimento registrado para esta cliente.</p>`;
+        } else {
+          listaEl.innerHTML = cli.historico
+            .map((h) => {
+              const [y, m, d] = h.data.split("-");
+              return `
+              <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-100 flex justify-between items-center gap-3">
+                <div>
+                  <div class="font-semibold text-gray-900">${escapeHtml(h.servico_nome)}</div>
+                  <div class="text-xs text-gray-600">${d}/${m}/${y} às ${h.hora_inicio} • ${formatBRL(h.preco_no_agendamento)}</div>
+                  ${h.observacoes ? `<div class="text-xs text-amber-700 mt-0.5">Obs: ${escapeHtml(h.observacoes)}</div>` : ""}
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-white text-rose-700 border border-rose-200 uppercase">
+                  ${escapeHtml(h.status)}
+                </span>
+              </div>`;
+            })
+            .join("");
+        }
+        document.getElementById("modal-historico-cliente").classList.remove("hidden");
+      };
+
+      window.fecharModalHistorico = () => {
+        document.getElementById("modal-historico-cliente").classList.add("hidden");
+      };
+
+      // ===================== HORÁRIOS SEMANAIS & BLOQUEIOS =====================
+      async function carregarHorariosSemana() {
+        const resp = await apiFetch("/admin/horarios");
+        const horarios = await resp.json();
+        document.getElementById("tabela-horarios").innerHTML = horarios
+          .map(
+            (h) => `
+          <tr data-dia="${h.dia_semana}">
+            <td class="p-3 font-medium">${DIAS_SEMANA[h.dia_semana]}</td>
+            <td class="p-3"><input type="checkbox" class="hr-aberto" ${h.aberto ? "checked" : ""} /></td>
+            <td class="p-3"><input type="time" class="hr-abertura px-2 py-1 border rounded-lg text-xs" value="${h.hora_abertura || "09:00"}" /></td>
+            <td class="p-3"><input type="time" class="hr-fechamento px-2 py-1 border rounded-lg text-xs" value="${h.hora_fechamento || "18:00"}" /></td>
+            <td class="p-3"><input type="time" class="hr-int-ini px-2 py-1 border rounded-lg text-xs" value="${h.intervalo_inicio || ""}" /></td>
+            <td class="p-3"><input type="time" class="hr-int-fim px-2 py-1 border rounded-lg text-xs" value="${h.intervalo_fim || ""}" /></td>
+          </tr>`
+          )
+          .join("");
+      }
+
+      document.getElementById("btnSalvarHorarios").addEventListener("click", async () => {
+        const rows = Array.from(document.querySelectorAll("#tabela-horarios tr"));
+        const payload = rows.map((tr) => ({
+          dia_semana: Number(tr.dataset.dia),
+          aberto: tr.querySelector(".hr-aberto").checked,
+          hora_abertura: tr.querySelector(".hr-abertura").value || "09:00",
+          hora_fechamento: tr.querySelector(".hr-fechamento").value || "18:00",
+          intervalo_inicio: tr.querySelector(".hr-int-ini").value || null,
+          intervalo_fim: tr.querySelector(".hr-int-fim").value || null,
+        }));
+        const resp = await apiFetch("/admin/horarios", {
+          method: "PUT",
+          body: JSON.stringify(payload),
+        });
+        const data = await resp.json();
+        alert(data.mensagem || "Expediente salvo!");
+      });
+
+      document.getElementById("bloqDiaInteiro").addEventListener("change", (e) => {
+        const disabled = e.target.checked;
+        document.getElementById("bloqInicio").disabled = disabled;
+        document.getElementById("bloqFim").disabled = disabled;
+        document.getElementById("bloqInicio").classList.toggle("bg-gray-50", disabled);
+        document.getElementById("bloqFim").classList.toggle("bg-gray-50", disabled);
+      });
+
+      async function carregarBloqueios() {
+        const resp = await apiFetch("/admin/bloqueios");
+        const lista = await resp.json();
+        document.getElementById("lista-bloqueios").innerHTML = lista.length
+          ? lista
+              .map(
+                (b) => `
+              <div class="bg-white p-4 rounded-xl border border-rose-100 flex justify-between items-center text-sm">
+                <div>
+                  <strong>${b.data}</strong> — ${b.dia_inteiro ? "Dia inteiro" : `${b.hora_inicio} às ${b.hora_fim}`}
+                  <span class="text-gray-500">(${escapeHtml(b.motivo)})</span>
+                </div>
+                <button onclick="removerBloqueio(${b.id})" class="text-xs text-red-600 hover:underline">Remover</button>
+              </div>`
+              )
+              .join("")
+          : `<p class="text-sm text-gray-500">Nenhum bloqueio cadastrado.</p>`;
+      }
+
+      document.getElementById("formBloqueio").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        await apiFetch("/admin/bloqueios", {
+          method: "POST",
+          body: JSON.stringify({
+            data: document.getElementById("bloqData").value,
+            dia_inteiro: document.getElementById("bloqDiaInteiro").checked,
+            hora_inicio: document.getElementById("bloqInicio").value,
+            hora_fim: document.getElementById("bloqFim").value,
+            motivo: document.getElementById("bloqMotivo").value.trim() || "Indisponível",
+          }),
+        });
+        e.target.reset();
+        document.getElementById("bloqDiaInteiro").checked = true;
+        document.getElementById("bloqInicio").disabled = true;
+        document.getElementById("bloqFim").disabled = true;
+        carregarBloqueios();
+      });
+
+      window.removerBloqueio = async (id) => {
+        await apiFetch(`/admin/bloqueios/${id}`, { method: "DELETE" });
+        carregarBloqueios();
+      };
+
+      // ===================== DEPOIMENTOS & EMAILS =====================
+      async function carregarDepoimentosAdmin() {
+        const resp = await apiFetch("/admin/depoimentos");
+        const lista = await resp.json();
+        document.getElementById("lista-depoimentos-admin").innerHTML = lista.length
+          ? lista
+              .map(
+                (d) => `
+              <div class="bg-white p-5 rounded-2xl border border-rose-100 flex justify-between items-start gap-4">
+                <div>
+                  <div class="font-semibold">${escapeHtml(d.cliente_nome)} • ${"★".repeat(d.nota || 5)}</div>
+                  <p class="text-sm text-gray-600 italic mt-1">"${escapeHtml(d.comentario)}"</p>
+                </div>
+                <div class="flex gap-2">
+                  <button onclick="moderarDepoimento(${d.id}, ${d.aprovado ? "false" : "true"})"
+                    class="px-3 py-1.5 text-xs rounded-lg ${d.aprovado ? "bg-gray-100 text-gray-700" : "bg-emerald-500 text-white"}">
+                    ${d.aprovado ? "Ocultar" : "Aprovar"}
+                  </button>
+                  <button onclick="removerDepoimento(${d.id})" class="px-3 py-1.5 text-xs rounded-lg bg-red-50 text-red-600">Excluir</button>
+                </div>
+              </div>`
+              )
+              .join("")
+          : `<p class="text-sm text-gray-500">Nenhum depoimento recebido ainda.</p>`;
+      }
+
+      window.moderarDepoimento = async (id, aprovado) => {
+        await apiFetch(`/admin/depoimentos/${id}`, {
+          method: "PATCH",
+          body: JSON.stringify({ aprovado }),
+        });
+        carregarDepoimentosAdmin();
+      };
+
+      window.removerDepoimento = async (id) => {
+        if (!confirm("Remover este depoimento?")) return;
+        await apiFetch(`/admin/depoimentos/${id}`, { method: "DELETE" });
+        carregarDepoimentosAdmin();
+      };
+
+      async function carregarEmails() {
+        const resp = await apiFetch("/admin/emails");
+        const logs = await resp.json();
+        document.getElementById("tabela-emails").innerHTML = logs.length
+          ? logs
+              .map(
+                (l) => `
+              <tr>
+                <td class="p-3 whitespace-nowrap">${escapeHtml(l.enviado_em)}</td>
+                <td class="p-3">${escapeHtml(l.destinatario)}</td>
+                <td class="p-3">${escapeHtml(l.assunto)}</td>
+                <td class="p-3">${escapeHtml(l.tipo)} (${escapeHtml(l.provedor)})</td>
+                <td class="p-3 font-medium ${l.status === "enviado" ? "text-emerald-600" : "text-red-600"}">${escapeHtml(l.status)}</td>
+              </tr>`
+              )
+              .join("")
+          : `<tr><td colspan="5" class="p-4 text-center text-gray-500">Nenhum e-mail enviado ainda.</td></tr>`;
+      }
+
+      if (authToken) {
+        abrirPainel();
+      } else {
+        window.location.replace(LOGIN_URL);
+      }
+    </script>
+  </body>
+</html>

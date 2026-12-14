@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Avaliar Atendimento — Alu Beauty</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="font-[Poppins] bg-rose-50 min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white max-w-lg w-full rounded-2xl shadow-lg border border-rose-100 p-8">
+      <div class="text-center mb-6">
+        <span class="text-xs uppercase tracking-widest text-rose-500 font-semibold">Alu Beauty</span>
+        <h1 class="font-[Playfair_Display] text-3xl font-bold text-gray-900 mt-1">Avalie sua experiência</h1>
+        <p id="subtitulo" class="text-sm text-gray-600 mt-2">Carregando...</p>
+      </div>
+
+      <form id="formAvaliacao" class="hidden space-y-5">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Sua nota (1 a 5 estrelas)</label>
+          <div class="flex gap-2 justify-center" id="estrelas">
+            <button type="button" data-nota="1" class="star-btn text-3xl text-gray-300">★</button>
+            <button type="button" data-nota="2" class="star-btn text-3xl text-gray-300">★</button>
+            <button type="button" data-nota="3" class="star-btn text-3xl text-gray-300">★</button>
+            <button type="button" data-nota="4" class="star-btn text-3xl text-gray-300">★</button>
+            <button type="button" data-nota="5" class="star-btn text-3xl text-gray-300">★</button>
+          </div>
+          <input type="hidden" id="notaInput" value="5" />
+        </div>
+
+        <div>
+          <label for="comentario" class="block text-sm font-medium text-gray-700 mb-1">Seu depoimento</label>
+          <textarea
+            id="comentario"
+            rows="4"
+            required
+            placeholder="Conte como foi seu atendimento..."
+            class="w-full p-3 rounded-xl border border-gray-200 focus:border-rose-500 outline-none"
+          ></textarea>
+        </div>
+
+        <button type="submit" class="w-full py-3 bg-rose-500 hover:bg-rose-600 text-white rounded-full font-semibold">
+          Enviar Avaliação
+        </button>
+      </form>
+
+      <div id="msg" class="hidden text-center text-sm p-4 rounded-xl"></div>
+    </div>
+
+    <script>
+      const API_BASE =
+        window.location.port === "5500" || window.location.protocol === "file:"
+          ? "http://localhost:5000/api"
+          : "/api";
+
+      const token = new URLSearchParams(window.location.search).get("token");
+
+      function pintarEstrelas(n) {
+        document.getElementById("notaInput").value = n;
+        document.querySelectorAll(".star-btn").forEach((btn) => {
+          const v = Number(btn.dataset.nota);
+          btn.classList.toggle("text-rose-500", v <= n);
+          btn.classList.toggle("text-gray-300", v > n);
+        });
+      }
+
+      document.querySelectorAll(".star-btn").forEach((btn) => {
+        btn.addEventListener("click", () => pintarEstrelas(Number(btn.dataset.nota)));
+      });
+      pintarEstrelas(5);
+
+      async function init() {
+        const sub = document.getElementById("subtitulo");
+        if (!token) {
+          sub.textContent = "Link de avaliação inválido.";
+          return;
+        }
+        const resp = await fetch(`${API_BASE}/avaliacao/${encodeURIComponent(token)}`);
+        const data = await resp.json();
+        if (!resp.ok) {
+          sub.textContent = data.erro;
+          return;
+        }
+        if (data.respondido) {
+          sub.textContent = "Esta avaliação já foi enviada. Muito obrigada pelo carinho!";
+          return;
+        }
+        sub.textContent = `Olá, ${data.cliente_nome}! Como foi seu procedimento de ${data.servico_nome || "estética"}?`;
+        document.getElementById("formAvaliacao").classList.remove("hidden");
+      }
+
+      document.getElementById("formAvaliacao").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const msg = document.getElementById("msg");
+        const resp = await fetch(`${API_BASE}/avaliacao/${encodeURIComponent(token)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            nota: Number(document.getElementById("notaInput").value),
+            comentario: document.getElementById("comentario").value.trim(),
+          }),
+        });
+        const data = await resp.json();
+        msg.classList.remove("hidden", "bg-green-50", "text-green-700", "bg-red-50", "text-red-700");
+        if (resp.ok) {
+          document.getElementById("formAvaliacao").classList.add("hidden");
+          msg.classList.add("bg-green-50", "text-green-700");
+          msg.textContent = data.mensagem;
+        } else {
+          msg.classList.add("bg-red-50", "text-red-700");
+          msg.textContent = data.erro;
+        }
+      });
+
+      init();
+    </script>
+  </body>
+</html>

@@ -9,20 +9,10 @@ class CustomNavbar extends HTMLElement {
     this.setupEvents();
   }
 
-  
   render() {
-    // verifica se a page atual ta dentro de /pages/
     const inPages = window.location.pathname.includes("/pages/");
-    // base relativa correta:
-    // - se estiver em /pages/... => volta 1 nível (../)
-    // - se estiver na raiz => usa ./
-    let base = "./";
-    if (inPages) {
-        base = "../";
-    }
+    const base = inPages ? "../" : "./";
 
-
-    // monta os caminhos finais
     const hrefHome = `${base}index.html`;
     const hrefSobre = `${base}pages/sobre.html`;
     const hrefServicos = `${base}pages/servicos.html`;
@@ -40,11 +30,10 @@ class CustomNavbar extends HTMLElement {
           z-index: 1000;
         }
 
-        /* Container principal com efeito vidromorfismo */
         .navbar {
-          background-color: rgba(255, 255, 255, 0.85); /* bg translucido */
-          backdrop-filter: blur(12px); /* O desfoque magico */
-          -webkit-backdrop-filter: blur(12px); /* Safari */
+          background-color: rgba(255, 255, 255, 0.85);
+          backdrop-filter: blur(12px);
+          -webkit-backdrop-filter: blur(12px);
           border-bottom: 1px solid rgba(255, 255, 255, 0.3);
           box-shadow: 0 4px 30px rgba(0, 0, 0, 0.03);
           transition: all 0.3s ease;
@@ -54,15 +43,14 @@ class CustomNavbar extends HTMLElement {
           max-width: 1200px;
           margin: 0 auto;
           padding: 0 2rem;
-          height: 80px; /* height fixa para alinhar tudo */
+          height: 80px;
           display: flex;
           justify-content: space-between;
           align-items: center;
         }
 
-        /* LOGO */
         .logo {
-          font-family: 'Playfair Display', serif; /* Fonte serifada para luxo */
+          font-family: 'Playfair Display', serif;
           font-size: 1.8rem;
           font-weight: 700;
           color: #333;
@@ -74,11 +62,10 @@ class CustomNavbar extends HTMLElement {
         }
 
         .logo span {
-          color: #f43f5e; /* Cor da marca */
+          color: #f43f5e;
           font-style: italic;
         }
 
-        /* LINKS (Desktop) */
         .nav-links {
           display: flex;
           gap: 2.5rem;
@@ -98,7 +85,6 @@ class CustomNavbar extends HTMLElement {
           color: #f43f5e;
         }
 
-        /* Efeito de sublinhado animado */
         .nav-link:not(.btn-cta)::after {
           content: '';
           position: absolute;
@@ -114,7 +100,6 @@ class CustomNavbar extends HTMLElement {
           width: 100%;
         }
 
-        /* BOTÃO DE DESTAQUE (CTA) */
         .btn-cta {
           background-color: #f43f5e;
           color: white;
@@ -131,7 +116,6 @@ class CustomNavbar extends HTMLElement {
           color: white;
         }
 
-        /* BOTÃO MOBILE (Hambúrguer) */
         .mobile-menu-btn {
           display: none;
           background: none;
@@ -140,7 +124,6 @@ class CustomNavbar extends HTMLElement {
           padding: 0.5rem;
         }
 
-        /* SVG do ícone */
         .mobile-menu-btn svg {
           width: 28px;
           height: 28px;
@@ -148,11 +131,10 @@ class CustomNavbar extends HTMLElement {
           transition: stroke 0.3s;
         }
 
-        /* RESPONSIVIDADE */
         @media (max-width: 768px) {
           .nav-links {
             position: absolute;
-            top: 80px; /* Logo abaixo da navbar */
+            top: 80px;
             left: 0;
             right: 0;
             background-color: white;
@@ -163,7 +145,6 @@ class CustomNavbar extends HTMLElement {
             border-top: 1px solid rgba(0,0,0,0.05);
             box-shadow: 0 15px 30px rgba(0, 0, 0, 0.05);
 
-            /* Animação de entrada */
             opacity: 0;
             transform: translateY(-20px);
             pointer-events: none;
@@ -181,7 +162,7 @@ class CustomNavbar extends HTMLElement {
           }
 
           .btn-cta {
-            width: 80%; /* Botão largo no mobile */
+            width: 80%;
             text-align: center;
           }
         }
@@ -217,16 +198,12 @@ class CustomNavbar extends HTMLElement {
     const navLinks = this.shadowRoot.querySelector(".nav-links");
     const links = this.shadowRoot.querySelectorAll(".nav-link");
 
-    // toggla o menu
     mobileBtn.addEventListener("click", () => {
       navLinks.classList.toggle("active");
-
-      // visual effect simples no icone (troca cor quando ativo)
       const isOpen = navLinks.classList.contains("active");
       mobileBtn.querySelector("svg").style.stroke = isOpen ? "#f43f5e" : "#333";
     });
 
-    // menu fecha quando clica em um link
     links.forEach((link) => {
       link.addEventListener("click", () => {
         navLinks.classList.remove("active");

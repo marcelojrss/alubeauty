@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gerenciar Agendamento — Alu Beauty</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="font-[Poppins] bg-rose-50 min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white max-w-lg w-full rounded-2xl shadow-lg border border-rose-100 p-8">
+      <div class="text-center mb-6">
+        <span class="text-xs uppercase tracking-widest text-rose-500 font-semibold">Alu Beauty</span>
+        <h1 class="font-[Playfair_Display] text-3xl font-bold text-gray-900 mt-1">Seu Agendamento</h1>
+      </div>
+
+      <div id="conteudo" class="text-center text-gray-600">Carregando informações...</div>
+      <div id="alerta" class="hidden mt-4 p-3 rounded-xl text-sm text-center"></div>
+
+      <div id="acoes" class="hidden mt-6 flex flex-col sm:flex-row gap-3">
+        <button id="btnConfirmar" class="flex-1 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full font-medium">
+          Confirmar Presença
+        </button>
+        <button id="btnCancelar" class="flex-1 py-3 bg-rose-100 hover:bg-rose-200 text-rose-800 rounded-full font-medium">
+          Cancelar Horário
+        </button>
+      </div>
+
+      <div class="text-center mt-6">
+        <a href="../index.html" class="text-sm text-rose-600 hover:underline">Voltar ao site</a>
+      </div>
+    </div>
+
+    <script>
+      const API_BASE =
+        window.location.port === "5500" || window.location.protocol === "file:"
+          ? "http://localhost:5000/api"
+          : "/api";
+
+      const token = new URLSearchParams(window.location.search).get("token");
+
+      function escapeHtml(s) {
+        return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      async function carregar() {
+        const box = document.getElementById("conteudo");
+        if (!token) {
+          box.innerHTML = `<p class="text-red-600">Link inválido: token ausente.</p>`;
+          return;
+        }
+        try {
+          const resp = await fetch(`${API_BASE}/agendamentos/publico/${encodeURIComponent(token)}`);
+          const ag = await resp.json();
+          if (!resp.ok) {
+            box.innerHTML = `<p class="text-red-600">${escapeHtml(ag.erro)}</p>`;
+            return;
+          }
+          const [ano, mes, dia] = ag.data.split("-");
+          box.innerHTML = `
+            <div class="bg-rose-50 rounded-xl p-5 text-left space-y-2 text-sm text-gray-700">
+              <p><strong>Cliente:</strong> ${escapeHtml(ag.cliente_nome)}</p>
+              <p><strong>Procedimento:</strong> ${escapeHtml(ag.servico_nome)}</p>
+              <p><strong>Data:</strong> ${dia}/${mes}/${ano}</p>
+              <p><strong>Horário:</strong> ${ag.hora_inicio} às ${ag.hora_fim}</p>
+              <p><strong>Status atual:</strong> <span class="uppercase font-semibold text-rose-700">${escapeHtml(ag.status)}</span></p>
+            </div>`;
+
+          if (["pendente", "confirmado"].includes(ag.status)) {
+            document.getElementById("acoes").classList.remove("hidden");
+            if (ag.status === "confirmado") {
+              document.getElementById("btnConfirmar").classList.add("hidden");
+            }
+          } else {
+            document.getElementById("acoes").classList.add("hidden");
+          }
+        } catch (err) {
+          box.innerHTML = `<p class="text-red-600">Erro ao conectar com o servidor.</p>`;
+        }
+      }
+
+      async function executarAcao(acao) {
+        const alerta = document.getElementById("alerta");
+        const resp = await fetch(`${API_BASE}/agendamentos/publico/${encodeURIComponent(token)}/${acao}`, {
+          method: "POST",
+        });
+        const data = await resp.json();
+        alerta.classList.remove("hidden", "bg-green-50", "text-green-700", "bg-red-50", "text-red-700");
+        if (resp.ok) {
+          alerta.classList.add("bg-green-50", "text-green-700");
+          alerta.textContent = data.mensagem;
+          carregar();
+        } else {
+          alerta.classList.add("bg-red-50", "text-red-700");
+          alerta.textContent = data.erro;
+        }
+      }
+
+      document.getElementById("btnConfirmar").addEventListener("click", () => executarAcao("confirmar"));
+      document.getElementById("btnCancelar").addEventListener("click", () => {
+        if (confirm("Tem certeza que deseja cancelar este agendamento?")) {
+          executarAcao("cancelar");
+        }
+      });
+
+      carregar();
+    </script>
+  </body>
+</html>

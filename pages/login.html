@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Acesso Administrativo — Alu Beauty</title>
+    <link rel="stylesheet" href="/assets/css/style.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&family=Playfair+Display:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" type="image/svg+xml" href="/assets/img/alu-icon.png" />
+  </head>
+  <body class="font-[Poppins] bg-rose-50 text-gray-800 min-h-screen flex">
+    <!-- Lado esquerdo: imagem editorial (visível em telas grandes) -->
+    <div class="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-rose-950">
+      <img
+        src="https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=1200&q=80"
+        alt="Alu Beauty Estética"
+        class="absolute inset-0 w-full h-full object-cover opacity-60"
+      />
+      <div class="absolute inset-0 bg-gradient-to-t from-rose-950/90 via-rose-900/40 to-transparent"></div>
+
+      <div class="relative z-10 flex flex-col justify-between p-12 text-white w-full">
+        <a href="/" class="inline-flex items-center gap-2 text-sm text-rose-100 hover:text-white transition-colors w-fit">
+          <i data-feather="arrow-left" class="w-4 h-4"></i>
+          <span>Voltar para o site</span>
+        </a>
+
+        <div class="max-w-md">
+          <span class="text-xs uppercase tracking-[0.2em] text-rose-300 font-semibold">
+            Portal de Gestão
+          </span>
+          <h1 class="font-[Playfair_Display] text-4xl font-bold mt-2 leading-tight">
+            Alu Beauty — Estética &amp; Bem-Estar
+          </h1>
+          <p class="text-rose-100/90 text-sm mt-4 leading-relaxed">
+            Gerencie sua agenda, confirme atendimentos, atualize procedimentos e acompanhe o histórico de cada cliente em um só lugar.
+          </p>
+        </div>
+
+        <p class="text-xs text-rose-200/70">
+          &copy; <span id="anoAtual"></span> Alu Beauty. Acesso exclusivo para administração.
+        </p>
+      </div>
+    </div>
+
+    <!-- Lado direito: formulário de login -->
+    <div class="w-full lg:w-1/2 flex flex-col justify-center items-center px-6 py-12 bg-white">
+      <div class="w-full max-w-md">
+        <!-- Voltar no mobile -->
+        <div class="lg:hidden mb-8">
+          <a href="/" class="inline-flex items-center gap-2 text-sm text-rose-600 hover:text-rose-700 font-medium">
+            <i data-feather="arrow-left" class="w-4 h-4"></i>
+            <span>Voltar para o site</span>
+          </a>
+        </div>
+
+        <div class="mb-8">
+          <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mb-5">
+            <i data-feather="lock" class="w-6 h-6"></i>
+          </div>
+          <h2 class="font-[Playfair_Display] text-3xl font-bold text-gray-900">
+            Entrar no Painel
+          </h2>
+          <p class="text-sm text-gray-500 mt-1.5">
+            Informe suas credenciais administrativas para continuar.
+          </p>
+        </div>
+
+        <form id="formLogin" class="space-y-5">
+          <div>
+            <label for="email" class="block text-xs font-semibold uppercase tracking-wider text-gray-600 mb-1.5">
+              E-mail
+            </label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400">
+                <i data-feather="mail" class="w-4 h-4"></i>
+              </span>
+              <input
+                type="email"
+                id="email"
+                required
+                autocomplete="username"
+                placeholder="admin@alubeauty.com"
+                class="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 focus:border-rose-500 focus:ring-2 focus:ring-rose-100 outline-none text-sm transition-all"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="senha" class="block text-xs font-semibold uppercase tracking-wider text-gray-600 mb-1.5">
+              Senha
+            </label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400">
+                <i data-feather="key" class="w-4 h-4"></i>
+              </span>
+              <input
+                type="password"
+                id="senha"
+                required
+                autocomplete="current-password"
+                placeholder="Digite sua senha"
+                class="w-full pl-10 pr-11 py-3 rounded-xl border border-gray-200 focus:border-rose-500 focus:ring-2 focus:ring-rose-100 outline-none text-sm transition-all"
+              />
+              <button
+                type="button"
+                id="toggleSenha"
+                aria-label="Mostrar ou ocultar senha"
+                class="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+              ></button>
+            </div>
+          </div>
+
+          <div
+            id="erroBox"
+            class="hidden p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-center gap-2"
+          >
+            <i data-feather="alert-circle" class="w-4 h-4 shrink-0"></i>
+            <span id="erroTexto"></span>
+          </div>
+
+          <button
+            type="submit"
+            id="btnEntrar"
+            class="w-full py-3.5 bg-rose-500 hover:bg-rose-600 disabled:opacity-60 text-white font-semibold rounded-xl shadow-lg shadow-rose-200 transition-all duration-200 flex items-center justify-center gap-2"
+          >
+            <span>Acessar Painel</span>
+            <i data-feather="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </form>
+
+        <div class="mt-8 pt-6 border-t border-gray-100 text-center">
+          <p class="text-xs text-gray-400">
+            É cliente e quer marcar um horário?
+            <a href="/pages/agendamento.html" class="text-rose-600 hover:underline font-medium">
+              Agende aqui
+            </a>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const IS_LOCAL_STATIC =
+        window.location.port === "5500" || window.location.protocol === "file:";
+      const API_BASE = IS_LOCAL_STATIC ? "http://localhost:5000/api" : "/api";
+      const ADMIN_URL = IS_LOCAL_STATIC ? "/pages/admin.html" : "/admin";
+
+      document.getElementById("anoAtual").textContent = new Date().getFullYear();
+
+      const senhaInput = document.getElementById("senha");
+      const toggleBtn = document.getElementById("toggleSenha");
+      let senhaVisivel = false;
+
+      function renderToggleIcon() {
+        if (typeof feather !== "undefined" && feather.icons) {
+          const iconName = senhaVisivel ? "eye-off" : "eye";
+          toggleBtn.innerHTML = feather.icons[iconName].toSvg({ class: "w-4 h-4" });
+        }
+      }
+
+      if (typeof feather !== "undefined") feather.replace();
+      renderToggleIcon();
+
+      toggleBtn.addEventListener("click", () => {
+        senhaVisivel = !senhaVisivel;
+        senhaInput.type = senhaVisivel ? "text" : "password";
+        renderToggleIcon();
+      });
+
+      // Se já houver token válido salvo, pula o login direto para o painel
+      (async () => {
+        const token = localStorage.getItem("alu_admin_token");
+        if (!token) return;
+        try {
+          const resp = await fetch(`${API_BASE}/admin/me`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (resp.ok) {
+            window.location.replace(ADMIN_URL);
+          } else {
+            localStorage.removeItem("alu_admin_token");
+          }
+        } catch (_) {}
+      })();
+
+      document.getElementById("formLogin").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const erroBox = document.getElementById("erroBox");
+        const erroTexto = document.getElementById("erroTexto");
+        const btn = document.getElementById("btnEntrar");
+
+        erroBox.classList.add("hidden");
+        btn.disabled = true;
+        btn.textContent = "Verificando...";
+
+        try {
+          const resp = await fetch(`${API_BASE}/admin/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              email: document.getElementById("email").value.trim(),
+              senha: senhaInput.value,
+            }),
+          });
+          const data = await resp.json();
+
+          if (!resp.ok) {
+            erroTexto.textContent = data.erro || "E-mail ou senha inválidos.";
+            erroBox.classList.remove("hidden");
+            return;
+          }
+
+          localStorage.setItem("alu_admin_token", data.token);
+          window.location.replace(ADMIN_URL);
+        } catch (err) {
+          erroTexto.textContent =
+            "Não foi possível conectar ao servidor. Verifique se o backend está ativo.";
+          erroBox.classList.remove("hidden");
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = `<span>Acessar Painel</span>`;
+        }
+      });
+    </script>
+  </body>
+</html>

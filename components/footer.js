@@ -1,18 +1,10 @@
 class CustomFooter extends HTMLElement {
   connectedCallback() {
     this.attachShadow({ mode: 'open' });
-    //quando o rodape entra na pagina esse metodo roda automaticamente assim que custom-footer aparece na tela
 
-    // detecta se a page atual ta dentro de /pages/
     const inPages = window.location.pathname.includes('/pages/');
+    const base = inPages ? '../' : './';
 
-    // base relativa correta
-    let base = './';
-    if (inPages) {
-      base = '../';
-    }
-
-    // caminhos internos do site
     const hrefHome = base + 'index.html';
     const hrefServicos = base + 'pages/servicos.html';
     const hrefSobre = base + 'pages/sobre.html';
@@ -37,7 +29,6 @@ class CustomFooter extends HTMLElement {
           gap: 2rem;
         }
         
-        /* --- ESTILO da LOGO ATUALIZADO --- */
         .footer-logo {
           font-family: 'Playfair Display', serif;
           font-size: 1.8rem;
@@ -55,7 +46,6 @@ class CustomFooter extends HTMLElement {
           color: #f43f5e;
           font-style: italic;
         }
-        /* ---------------------------------- */
         
         .footer-description {
           color: #bbb;
@@ -215,7 +205,6 @@ class CustomFooter extends HTMLElement {
       </div>
     `;
 
-    // dá init na feather icons
     const icons = this.shadowRoot.querySelectorAll('[data-feather]');
     icons.forEach(icon => {
       const name = icon.getAttribute('data-feather');

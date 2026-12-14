@@ -7,7 +7,6 @@
     <link rel="stylesheet" href="./assets/css/style.css" />
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
-    <script src="https://unpkg.com/feather-icons"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -15,12 +14,11 @@
       rel="stylesheet"
     />
 
-    <link rel="icon" type="image/svg+xml" href="./assets/img/alu-icon.png" /> 
+    <link rel="icon" type="image/svg+xml" href="./assets/img/alu-icon.png" />
 
     <script src="components/navbar.js"></script>
     <script src="components/footer.js"></script>
     <script src="script.js"></script>
-
   </head>
   <body class="font-poppins bg-rose-50 text-rose-900">
     <custom-navbar></custom-navbar>
@@ -35,7 +33,6 @@
           alt="Fundo Estética"
           class="w-full h-full object-cover object-center"
         />
-
         <div
           class="absolute inset-0 bg-gradient-to-r from-white/95 via-white/50 to-transparent"
         ></div>
@@ -71,7 +68,7 @@
 
           <div class="flex flex-col sm:flex-row gap-4">
             <a
-              href="#agendamento"
+              href="pages/agendamento.html"
               class="px-8 py-4 bg-rose-500 hover:bg-rose-600 text-white rounded-full font-medium transition-all duration-300 transform hover:scale-105 shadow-lg shadow-rose-200 text-center flex items-center justify-center gap-2"
             >
               <span>Agendar Horário</span>
@@ -80,7 +77,7 @@
 
             <a
               href="pages/servicos.html"
-              class="px-8 py-4 bg-rose-500 hover:bg-rose-600 text-white rounded-full font-medium transition-all duration-300 transform hover:scale-105 shadow-lg shadow-rose-200 text-center flex items-center justify-center gap-2"
+              class="px-8 py-4 bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 rounded-full font-medium transition-all duration-300 transform hover:scale-105 shadow-lg shadow-rose-100 text-center flex items-center justify-center gap-2"
             >
               <span>Ver Serviços</span>
               <i data-feather="arrow-right" class="w-4 h-4"></i>
@@ -90,11 +87,11 @@
       </div>
     </section>
 
-    <!-- Seção de SERVICOS -->
+    <!-- Seção de SERVICOS (carregada dinamicamente pela API com fallback estático) -->
     <section class="py-20 bg-white">
       <div class="container mx-auto px-6">
         <div class="text-center mb-16">
-          <span class="text-secondary font-medium uppercase tracking-widest"
+          <span class="text-rose-500 font-medium uppercase tracking-widest"
             >Serviços</span
           >
           <h2 class="text-4xl font-bold text-gray-800 mt-2">
@@ -102,82 +99,17 @@
           </h2>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <!-- Serviço 1 -->
-          <div
-            class="bg-white p-8 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 border border-gray-100"
-          >
-            <div
-              class="bg-primary/10 w-16 h-16 rounded-full flex items-center justify-center mb-6"
-            >
-              <i data-feather="feather" class="text-primary w-8 h-8"></i>
+        <div id="servicos-destaque-grid" class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <!-- Fallback estático caso abra sem o backend rodando -->
+          <div class="bg-white p-8 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 border border-gray-100">
+            <div class="bg-rose-100 w-16 h-16 rounded-full flex items-center justify-center mb-6">
+              <i data-feather="feather" class="text-rose-500 w-8 h-8"></i>
             </div>
-            <h3 class="text-xl font-semibold text-gray-800 mb-3">
-              Design de Sobrancelhas
-            </h3>
-            <p class="text-gray-600 mb-4">
-              Modelagem perfeita para valorizar seu olhar com técnicas
-              avançadas.
-            </p>
+            <h3 class="text-xl font-semibold text-gray-800 mb-3">Design de Sobrancelhas</h3>
+            <p class="text-gray-600 mb-4">Modelagem perfeita para valorizar seu olhar com técnicas avançadas.</p>
             <div class="flex justify-between items-center">
-              <a
-                href="#agendamento"
-                class="text-primary hover:text-primary/80 font-medium flex items-center"
-              >
-                Agendar
-                <i data-feather="chevron-right" class="ml-1 w-5 h-5"></i>
-              </a>
-            </div>
-          </div>
-
-          <!-- Serviço 2 -->
-          <div
-            class="bg-white p-8 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 border border-gray-100"
-          >
-            <div
-              class="bg-primary/10 w-16 h-16 rounded-full flex items-center justify-center mb-6"
-            >
-              <i data-feather="droplet" class="text-primary w-8 h-8"></i>
-            </div>
-            <h3 class="text-xl font-semibold text-gray-800 mb-3">
-              Limpeza de Pele
-            </h3>
-            <p class="text-gray-600 mb-4">
-              Renovação celular com produtos premium para uma pele radiante.
-            </p>
-            <div class="flex justify-between items-center">
-              <a
-                href="#agendamento"
-                class="text-primary hover:text-primary/80 font-medium flex items-center"
-              >
-                Agendar
-                <i data-feather="chevron-right" class="ml-1 w-5 h-5"></i>
-              </a>
-            </div>
-          </div>
-
-          <!-- Serviço 3 -->
-          <div
-            class="bg-white p-8 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 border border-gray-100"
-          >
-            <div
-              class="bg-primary/10 w-16 h-16 rounded-full flex items-center justify-center mb-6"
-            >
-              <i data-feather="wind" class="text-primary w-8 h-8"></i>
-            </div>
-            <h3 class="text-xl font-semibold text-gray-800 mb-3">
-              Drenagem Linfática
-            </h3>
-            <p class="text-gray-600 mb-4">
-              Técnica especializada para reduzir medidas e melhorar circulação.
-            </p>
-            <div class="flex justify-between items-center">
-              <a
-                href="#agendamento"
-                class="text-primary hover:text-primary/80 font-medium flex items-center"
-              >
-                Agendar
-                <i data-feather="chevron-right" class="ml-1 w-5 h-5"></i>
+              <a href="pages/agendamento.html" class="text-rose-600 hover:text-rose-700 font-medium flex items-center">
+                Agendar <i data-feather="chevron-right" class="ml-1 w-5 h-5"></i>
               </a>
             </div>
           </div>
@@ -186,7 +118,7 @@
         <div class="text-center mt-12">
           <a
             href="pages/servicos.html"
-            class="inline-flex items-center text-primary hover:text-primary/80 font-medium"
+            class="inline-flex items-center text-rose-600 hover:text-rose-700 font-medium"
           >
             Ver todos os serviços
             <i data-feather="chevron-right" class="ml-2"></i>
@@ -195,7 +127,7 @@
       </div>
     </section>
 
-    <!-- section sobre -->
+    <!-- Section Sobre -->
     <section class="py-16 px-4 md:px-8 bg-rose-50">
       <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center">
         <div class="md:w-1/2 mb-8 md:mb-0 md:pr-8">
@@ -237,13 +169,12 @@
         </div>
       </div>
     </section>
-    
 
-    <!-- Depoimentos -->
+    <!-- Depoimentos (carregados dinamicamente pela API com moderação) -->
     <section class="py-20 bg-white">
       <div class="container mx-auto px-6">
         <div class="text-center mb-16">
-          <span class="text-secondary font-medium uppercase tracking-widest"
+          <span class="text-rose-500 font-medium uppercase tracking-widest"
             >Depoimentos</span
           >
           <h2 class="text-4xl font-bold text-gray-800 mt-2">
@@ -251,170 +182,13 @@
           </h2>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <!-- Depoimento 1 -->
-          <div class="bg-gray-50 p-8 rounded-xl">
-            <div class="flex items-center mb-4">
-              <div class="text-primary">
-                <i
-                  data-feather="star"
-                  fill="#f8c3cd"
-                  stroke="none"
-                  class="w-5 h-5"
-                ></i>
-                <i
-                  data-feather="star"
-                  fill="#f8c3cd"
-                  stroke="none"
-                  class="w-5 h-5"
-                ></i>
-                <i
-                  data-feather="star"
-                  fill="#f8c3cd"
-                  stroke="none"
-                  class="w-5 h-5"
-                ></i>
-                <i
-                  data-feather="star"
-                  fill="#f8c3cd"
-                  stroke="none"
-                  class="w-5 h-5"
-                ></i>
-                <i
-                  data-feather="star"
-                  fill="#f8c3cd"
-                  stroke="none"
-                  class="w-5 h-5"
-                ></i>
-              </div>
-            </div>
-            <p class="text-gray-600 italic mb-6">
-              "Excelente profissional. Muito simpática e ótimas técnicas. Já
-              recomendei para todas as amigas kkk"
-            </p>
-            <div class="flex items-center">
-              <img
-                src="https://static.photos/people/200x200/119.webp"
-                alt="Cliente"
-                class="w-12 h-12 rounded-full mr-4"
-              />
-              <div>
-                <h4 class="font-medium text-gray-800">Camila Silva</h4>
-                <span class="text-gray-500 text-sm">Cliente há 7 meses.</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Depoimento 2 -->
-          <div class="bg-gray-50 p-8 rounded-xl">
-            <div class="flex items-center mb-4">
-              <div class="text-primary">
-                <i
-                  data-feather="star"
-                  fill="#f8c3cd"
-                  stroke="none"
-                  class="w-5 h-5"
-                ></i>
-                <i
-                  data-feather="star"
-                  fill="#f8c3cd"
-                  stroke="none"
-                  class="w-5 h-5"
-                ></i>
-                <i
-                  data-feather="star"
-                  fill="#f8c3cd"
-                  stroke="none"
-                  class="w-5 h-5"
-                ></i>
-                <i
-                  data-feather="star"
-                  fill="#f8c3cd"
-                  stroke="none"
-                  class="w-5 h-5"
-                ></i>
-                <i
-                  data-feather="star"
-                  fill="#f8c3cd"
-                  stroke="none"
-                  class="w-5 h-5"
-                ></i>
-              </div>
-            </div>
-            <p class="text-gray-600 italic mb-6">
-              "Profissional incrível e resultados visíveis já na primeira
-              sessão!"
-            </p>
-            <div class="flex items-center">
-              <img
-                src="https://static.photos/people/200x200/220.webp"
-                alt="Cliente"
-                class="w-12 h-12 rounded-full mr-4"
-              />
-              <div>
-                <h4 class="font-medium text-gray-800">Ana Beatriz</h4>
-                <span class="text-gray-500 text-sm">Cliente há 1 mês</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Depoimento 3 -->
-          <div class="bg-gray-50 p-8 rounded-xl">
-            <div class="flex items-center mb-4">
-              <div class="text-primary">
-                <i
-                  data-feather="star"
-                  fill="#f8c3cd"
-                  stroke="none"
-                  class="w-5 h-5"
-                ></i>
-                <i
-                  data-feather="star"
-                  fill="#f8c3cd"
-                  stroke="none"
-                  class="w-5 h-5"
-                ></i>
-                <i
-                  data-feather="star"
-                  fill="#f8c3cd"
-                  stroke="none"
-                  class="w-5 h-5"
-                ></i>
-                <i
-                  data-feather="star"
-                  fill="#f8c3cd"
-                  stroke="none"
-                  class="w-5 h-5"
-                ></i>
-                <i
-                  data-feather="star"
-                  fill="#f8c3cd"
-                  stroke="none"
-                  class="w-5 h-5"
-                ></i>
-              </div>
-            </div>
-            <p class="text-gray-600 italic mb-6">
-              "O ambiente é tão relaxante que já considero minhas visitas à Alu
-              Beauty como meu momento de autocuidado."
-            </p>
-            <div class="flex items-center">
-              <img
-                src="https://static.photos/people/200x200/223.webp"
-                alt="Cliente"
-                class="w-12 h-12 rounded-full mr-4"
-              />
-              <div>
-                <h4 class="font-medium text-gray-800">Juliana Santos</h4>
-                <span class="text-gray-500 text-sm">Cliente há 5 meses</span>
-              </div>
-            </div>
-          </div>
+        <div id="depoimentos-grid" class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <!-- Preenchido automaticamente pelo script.js via GET /api/depoimentos -->
         </div>
       </div>
     </section>
 
-    <!-- secao de chamada para ação (agendamento e contato do wpp) -->
+    <!-- Chamada para ação -->
     <section id="agendamento" class="py-16 px-4 md:px-8 bg-rose-600 text-white">
       <div class="max-w-4xl mx-auto text-center">
         <h2
@@ -423,8 +197,7 @@
           Pronta para sua transformação?
         </h2>
         <p class="text-xl mb-8">
-          Agende agora mesmo seu horário e descubra os melhores tratamentos
-          estéticos da cidade.
+          Agende agora mesmo seu horário online com confirmação instantânea por e-mail.
         </p>
         <div class="flex flex-col md:flex-row justify-center gap-4">
           <a
@@ -434,6 +207,7 @@
           >
           <a
             href="https://wa.me/5531999999999"
+            target="_blank"
             class="bg-green-500 hover:bg-green-600 px-8 py-3 rounded-full font-medium transition-all duration-300 flex items-center justify-center gap-2"
           >
             <i data-feather="message-circle"></i> WhatsApp
