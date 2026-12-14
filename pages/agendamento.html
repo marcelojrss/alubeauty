@@ -11,8 +11,8 @@
         theme: {
           extend: {
             fontFamily: {
+              sans: ["Poppins", "sans-serif"],
               poppins: ["Poppins", "sans-serif"],
-              playfair: ['"Playfair Display"', "serif"],
             },
           },
         },
@@ -22,7 +22,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <link rel="icon" type="image/svg+xml" href="../assets/img/alu-icon.png" />
@@ -56,9 +56,8 @@
   <body class="font-poppins bg-[#fff7f8] text-gray-800 min-h-screen flex flex-col selection:bg-rose-200 selection:text-rose-900">
     <custom-navbar></custom-navbar>
 
-    <!-- Cabeçalho Editorial -->
+    <!-- Cabeçalho -->
     <section class="relative pt-28 md:pt-32 pb-10 px-4 overflow-hidden bg-gradient-to-b from-white via-rose-50/70 to-[#fff7f8] border-b border-rose-100/80">
-      <!-- Detalhes decorativos sutis -->
       <div class="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-rose-200/30 blur-3xl"></div>
       <div class="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-pink-200/25 blur-3xl"></div>
 
@@ -68,9 +67,9 @@
           Agendamento Online
         </span>
 
-        <h1 class="font-playfair text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mt-4 leading-tight">
+        <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mt-4 leading-tight tracking-tight">
           Reserve seu momento de
-          <span class="italic text-transparent bg-clip-text bg-gradient-to-r from-rose-500 to-rose-700">
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-rose-500 to-rose-800">
             cuidado
           </span>
         </h1>
@@ -113,7 +112,7 @@
                   1
                 </div>
                 <div>
-                  <h2 class="font-playfair text-xl sm:text-2xl font-bold text-gray-900">
+                  <h2 class="text-lg sm:text-xl font-bold text-gray-900">
                     Escolha o procedimento
                   </h2>
                   <p class="text-xs text-gray-500">Selecione o tratamento desejado para ver os horários</p>
@@ -133,7 +132,6 @@
             </div>
 
             <div id="lista-servicos" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <!-- Skeletons de carregamento -->
               <div class="h-32 rounded-2xl bg-rose-50/70 animate-pulse"></div>
               <div class="h-32 rounded-2xl bg-rose-50/70 animate-pulse"></div>
               <div class="h-32 rounded-2xl bg-rose-50/70 animate-pulse"></div>
@@ -148,7 +146,7 @@
                 2
               </div>
               <div>
-                <h2 class="font-playfair text-xl sm:text-2xl font-bold text-gray-900">
+                <h2 class="text-lg sm:text-xl font-bold text-gray-900">
                   Data e horário
                 </h2>
                 <p class="text-xs text-gray-500">Horários calculados automaticamente pela duração do procedimento</p>
@@ -201,7 +199,7 @@
                 3
               </div>
               <div>
-                <h2 class="font-playfair text-xl sm:text-2xl font-bold text-gray-900">
+                <h2 class="text-lg sm:text-xl font-bold text-gray-900">
                   Seus dados para confirmação
                 </h2>
                 <p class="text-xs text-gray-500">Não precisa criar senha — enviamos tudo no seu e-mail</p>
@@ -284,7 +282,7 @@
               <span class="text-[11px] uppercase tracking-[0.18em] text-rose-100 font-semibold">
                 Alu Beauty
               </span>
-              <h3 class="font-playfair text-2xl font-bold mt-0.5">
+              <h3 class="text-xl font-bold mt-0.5">
                 Resumo da Reserva
               </h3>
             </div>
@@ -374,7 +372,7 @@
             <div class="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center mx-auto mb-4">
               <i data-feather="check" class="w-8 h-8 text-white"></i>
             </div>
-            <h2 class="font-playfair text-3xl font-bold">Agendamento registrado!</h2>
+            <h2 class="text-2xl sm:text-3xl font-bold">Agendamento registrado!</h2>
             <p class="text-rose-100 text-sm mt-2" id="success-subtitle"></p>
           </div>
 
