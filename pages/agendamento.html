@@ -6,144 +6,400 @@
     <title>Agendar Horário — Alu Beauty</title>
     <link rel="stylesheet" href="../assets/css/style.css" />
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              poppins: ["Poppins", "sans-serif"],
+              playfair: ['"Playfair Display"', "serif"],
+            },
+          },
+        },
+      };
+    </script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&family=Playfair+Display:wght@500;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap"
       rel="stylesheet"
     />
-    <script src="../components/navbar.js"></script>
-    <script src="../components/footer.js"></script>
+    <link rel="icon" type="image/svg+xml" href="../assets/img/alu-icon.png" />
+
+    <script src="../components/navbar.js" defer></script>
+    <script src="../components/footer.js" defer></script>
+
+    <style>
+      .line-clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .animate-fade-up {
+        animation: fadeUp 0.4s ease-out both;
+      }
+    </style>
   </head>
-  <body class="font-poppins bg-rose-50 text-rose-900 min-h-screen flex flex-col">
+
+  <body class="font-poppins bg-[#fff7f8] text-gray-800 min-h-screen flex flex-col selection:bg-rose-200 selection:text-rose-900">
     <custom-navbar></custom-navbar>
 
-    <main class="flex-1 container mx-auto px-4 py-12 max-w-4xl">
-      <div class="text-center mb-10">
-        <span class="text-rose-500 font-medium uppercase tracking-widest text-sm">Agendamento Online</span>
-        <h1 class="font-playfair text-3xl md:text-4xl font-bold text-gray-900 mt-2">
-          Reserve seu momento de cuidado
+    <!-- Cabeçalho Editorial -->
+    <section class="relative pt-28 md:pt-32 pb-10 px-4 overflow-hidden bg-gradient-to-b from-white via-rose-50/70 to-[#fff7f8] border-b border-rose-100/80">
+      <!-- Detalhes decorativos sutis -->
+      <div class="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-rose-200/30 blur-3xl"></div>
+      <div class="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-pink-200/25 blur-3xl"></div>
+
+      <div class="relative max-w-6xl mx-auto text-center">
+        <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-rose-100/80 border border-rose-200/70 text-rose-700 text-xs font-semibold uppercase tracking-[0.18em]">
+          <i data-feather="calendar" class="w-3.5 h-3.5"></i>
+          Agendamento Online
+        </span>
+
+        <h1 class="font-playfair text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mt-4 leading-tight">
+          Reserve seu momento de
+          <span class="italic text-transparent bg-clip-text bg-gradient-to-r from-rose-500 to-rose-700">
+            cuidado
+          </span>
         </h1>
-        <p class="text-gray-600 mt-2">
-          Escolha o procedimento, a data e um horário disponível. Você receberá a confirmação no seu e-mail.
+
+        <p class="text-gray-600 text-sm sm:text-base max-w-xl mx-auto mt-3 leading-relaxed">
+          Escolha o procedimento, selecione o melhor dia e horário e receba a confirmação instantânea no seu e-mail.
         </p>
-      </div>
 
-      <!-- Card principal do formulário -->
-      <div id="booking-card" class="bg-white rounded-2xl shadow-lg border border-rose-100 p-6 md:p-10">
-        <form id="formAgendamento" class="space-y-8">
-          <!-- Passo 1: Serviço -->
-          <div>
-            <label class="block text-sm font-semibold text-gray-800 mb-3">
-              1. Escolha o procedimento *
-            </label>
-            <div id="lista-servicos" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <p class="text-sm text-gray-500 col-span-3">Carregando serviços disponíveis...</p>
-            </div>
+        <!-- Indicador de Etapas -->
+        <div class="mt-8 flex items-center justify-center gap-2 sm:gap-4 text-xs sm:text-sm">
+          <div id="step-pill-1" class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-500 text-white font-medium shadow-sm transition-all">
+            <span class="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-[11px] font-bold">1</span>
+            <span>Procedimento</span>
           </div>
+          <div class="w-5 sm:w-8 h-px bg-rose-200"></div>
+          <div id="step-pill-2" class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white text-gray-500 border border-rose-100 font-medium transition-all">
+            <span class="w-5 h-5 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center text-[11px] font-bold">2</span>
+            <span>Data e Horário</span>
+          </div>
+          <div class="w-5 sm:w-8 h-px bg-rose-200"></div>
+          <div id="step-pill-3" class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white text-gray-500 border border-rose-100 font-medium transition-all">
+            <span class="w-5 h-5 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center text-[11px] font-bold">3</span>
+            <span>Seus Dados</span>
+          </div>
+        </div>
+      </div>
+    </section>
 
-          <!-- Passo 2: Data e Horário -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label for="dataAgenda" class="block text-sm font-semibold text-gray-800 mb-2">
-                2. Escolha a data *
-              </label>
-              <input
-                type="date"
-                id="dataAgenda"
-                required
-                class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-rose-500 focus:ring-2 focus:ring-rose-200 outline-none"
-              />
+    <!-- Conteúdo Principal -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-10">
+      <!-- FORMULÁRIO SPLIT-SCREEN -->
+      <form id="formAgendamento" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- COLUNA ESQUERDA: PASSOS -->
+        <div class="lg:col-span-8 space-y-6">
+          <!-- PASSO 1: PROCEDIMENTO -->
+          <section class="bg-white rounded-3xl shadow-sm border border-rose-100/90 p-6 sm:p-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-rose-500 text-white flex items-center justify-center font-bold text-sm shadow-md shadow-rose-200">
+                  1
+                </div>
+                <div>
+                  <h2 class="font-playfair text-xl sm:text-2xl font-bold text-gray-900">
+                    Escolha o procedimento
+                  </h2>
+                  <p class="text-xs text-gray-500">Selecione o tratamento desejado para ver os horários</p>
+                </div>
+              </div>
+
+              <!-- Busca rápida -->
+              <div class="relative sm:w-56">
+                <i data-feather="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input
+                  type="text"
+                  id="filtroServico"
+                  placeholder="Filtrar serviço..."
+                  class="w-full pl-9 pr-3.5 py-2 rounded-full border border-rose-100 bg-rose-50/40 focus:bg-white focus:border-rose-400 focus:ring-2 focus:ring-rose-100 outline-none text-xs text-gray-700 transition-all"
+                />
+              </div>
             </div>
 
-            <div>
-              <label class="block text-sm font-semibold text-gray-800 mb-2">
-                3. Horários disponíveis *
-              </label>
-              <div id="slots-container" class="flex flex-wrap gap-2 min-h-[48px] items-center">
-                <span class="text-sm text-gray-400">Selecione um serviço e uma data para ver os horários.</span>
+            <div id="lista-servicos" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Skeletons de carregamento -->
+              <div class="h-32 rounded-2xl bg-rose-50/70 animate-pulse"></div>
+              <div class="h-32 rounded-2xl bg-rose-50/70 animate-pulse"></div>
+              <div class="h-32 rounded-2xl bg-rose-50/70 animate-pulse"></div>
+              <div class="h-32 rounded-2xl bg-rose-50/70 animate-pulse"></div>
+            </div>
+          </section>
+
+          <!-- PASSO 2: DATA E HORÁRIO -->
+          <section class="bg-white rounded-3xl shadow-sm border border-rose-100/90 p-6 sm:p-8">
+            <div class="flex items-center gap-3 mb-6">
+              <div class="w-9 h-9 rounded-xl bg-rose-500 text-white flex items-center justify-center font-bold text-sm shadow-md shadow-rose-200">
+                2
+              </div>
+              <div>
+                <h2 class="font-playfair text-xl sm:text-2xl font-bold text-gray-900">
+                  Data e horário
+                </h2>
+                <p class="text-xs text-gray-500">Horários calculados automaticamente pela duração do procedimento</p>
+              </div>
+            </div>
+
+            <!-- Atalhos dos próximos dias + Seletor de data completo -->
+            <div class="space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                  Próximos dias
+                </span>
+                <div class="flex items-center gap-2">
+                  <label for="dataAgenda" class="text-xs text-gray-500 whitespace-nowrap">Ou escolha no calendário:</label>
+                  <input
+                    type="date"
+                    id="dataAgenda"
+                    required
+                    class="px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50/30 focus:bg-white focus:border-rose-500 focus:ring-2 focus:ring-rose-100 outline-none text-xs sm:text-sm font-medium text-gray-800"
+                  />
+                </div>
+              </div>
+
+              <div id="quick-dates" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5"></div>
+            </div>
+
+            <!-- Grade de horários livres -->
+            <div class="mt-6 pt-6 border-t border-rose-100">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                  Horários disponíveis
+                </span>
+                <span id="slots-counter" class="text-xs text-rose-600 font-medium hidden"></span>
+              </div>
+
+              <div id="slots-container" class="min-h-[84px]">
+                <div class="flex items-center gap-3 p-4 rounded-2xl bg-rose-50/50 border border-dashed border-rose-200 text-sm text-gray-500">
+                  <i data-feather="clock" class="w-5 h-5 text-rose-400 shrink-0"></i>
+                  <span>Selecione um procedimento acima para consultar os horários livres.</span>
+                </div>
               </div>
               <input type="hidden" id="horaAgenda" required />
             </div>
-          </div>
+          </section>
 
-          <!-- Passo 3: Dados da Cliente -->
-          <div class="border-t border-rose-100 pt-6">
-            <h2 class="text-sm font-semibold text-gray-800 mb-4">4. Seus dados para confirmação</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label for="nomeCliente" class="block text-xs font-medium text-gray-600 mb-1">Nome completo *</label>
-                <input
-                  type="text"
-                  id="nomeCliente"
-                  required
-                  placeholder="Ex: Maria Clara"
-                  class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-rose-500 focus:ring-2 focus:ring-rose-200 outline-none"
-                />
+          <!-- PASSO 3: DADOS DA CLIENTE -->
+          <section class="bg-white rounded-3xl shadow-sm border border-rose-100/90 p-6 sm:p-8">
+            <div class="flex items-center gap-3 mb-6">
+              <div class="w-9 h-9 rounded-xl bg-rose-500 text-white flex items-center justify-center font-bold text-sm shadow-md shadow-rose-200">
+                3
               </div>
               <div>
-                <label for="telefoneCliente" class="block text-xs font-medium text-gray-600 mb-1">WhatsApp / Telefone *</label>
-                <input
-                  type="tel"
-                  id="telefoneCliente"
-                  required
-                  placeholder="(31) 99999-9999"
-                  class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-rose-500 focus:ring-2 focus:ring-rose-200 outline-none"
-                />
+                <h2 class="font-playfair text-xl sm:text-2xl font-bold text-gray-900">
+                  Seus dados para confirmação
+                </h2>
+                <p class="text-xs text-gray-500">Não precisa criar senha — enviamos tudo no seu e-mail</p>
               </div>
-              <div class="md:col-span-2">
-                <label for="emailCliente" class="block text-xs font-medium text-gray-600 mb-1">
-                  E-mail (para receber a confirmação e lembrete) *
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="nomeCliente" class="block text-xs font-semibold text-gray-600 mb-1.5">
+                  Nome completo *
                 </label>
-                <input
-                  type="email"
-                  id="emailCliente"
-                  required
-                  placeholder="seuemail@exemplo.com"
-                  class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-rose-500 focus:ring-2 focus:ring-rose-200 outline-none"
-                />
+                <div class="relative">
+                  <i data-feather="user" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                  <input
+                    type="text"
+                    id="nomeCliente"
+                    required
+                    autocomplete="name"
+                    placeholder="Ex: Maria Clara"
+                    class="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 focus:border-rose-500 focus:ring-2 focus:ring-rose-100 outline-none text-sm transition-all"
+                  />
+                </div>
               </div>
-              <div class="md:col-span-2">
-                <label for="obsCliente" class="block text-xs font-medium text-gray-600 mb-1">
-                  Observações (opcional — ex: alergia a algum produto)
+
+              <div>
+                <label for="telefoneCliente" class="block text-xs font-semibold text-gray-600 mb-1.5">
+                  WhatsApp / Telefone *
+                </label>
+                <div class="relative">
+                  <i data-feather="phone" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                  <input
+                    type="tel"
+                    id="telefoneCliente"
+                    required
+                    autocomplete="tel"
+                    maxlength="15"
+                    placeholder="(31) 99999-9999"
+                    class="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 focus:border-rose-500 focus:ring-2 focus:ring-rose-100 outline-none text-sm transition-all"
+                  />
+                </div>
+              </div>
+
+              <div class="sm:col-span-2">
+                <label for="emailCliente" class="block text-xs font-semibold text-gray-600 mb-1.5">
+                  E-mail para confirmação e lembrete *
+                </label>
+                <div class="relative">
+                  <i data-feather="mail" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                  <input
+                    type="email"
+                    id="emailCliente"
+                    required
+                    autocomplete="email"
+                    placeholder="seuemail@exemplo.com"
+                    class="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 focus:border-rose-500 focus:ring-2 focus:ring-rose-100 outline-none text-sm transition-all"
+                  />
+                </div>
+              </div>
+
+              <div class="sm:col-span-2">
+                <label for="obsCliente" class="block text-xs font-semibold text-gray-600 mb-1.5">
+                  Observações <span class="font-normal text-gray-400">(opcional)</span>
                 </label>
                 <textarea
                   id="obsCliente"
                   rows="2"
-                  placeholder="Alguma observação importante para o seu atendimento?"
-                  class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-rose-500 focus:ring-2 focus:ring-rose-200 outline-none"
+                  placeholder="Ex: alergia a algum produto, pele sensível ou preferência de atendimento..."
+                  class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-rose-500 focus:ring-2 focus:ring-rose-100 outline-none text-sm transition-all resize-none"
                 ></textarea>
               </div>
             </div>
+          </section>
+        </div>
+
+        <!-- COLUNA DIREITA: RESUMO STICKY -->
+        <aside class="lg:col-span-4 lg:sticky lg:top-28 space-y-4">
+          <div class="bg-white rounded-3xl shadow-lg shadow-rose-100/70 border border-rose-100 overflow-hidden">
+            <!-- Topo do resumo -->
+            <div class="bg-gradient-to-r from-rose-600 to-rose-500 px-6 py-5 text-white">
+              <span class="text-[11px] uppercase tracking-[0.18em] text-rose-100 font-semibold">
+                Alu Beauty
+              </span>
+              <h3 class="font-playfair text-2xl font-bold mt-0.5">
+                Resumo da Reserva
+              </h3>
+            </div>
+
+            <!-- Corpo dinâmico do resumo -->
+            <div class="p-6 space-y-4 text-sm">
+              <div class="flex items-start justify-between gap-3 pb-4 border-b border-rose-100">
+                <div>
+                  <span class="text-[11px] uppercase tracking-wider text-gray-400 font-semibold block">
+                    Procedimento
+                  </span>
+                  <span id="resumo-servico" class="font-semibold text-gray-900 mt-0.5 block">
+                    Nenhum selecionado
+                  </span>
+                  <span id="resumo-duracao" class="text-xs text-gray-500 hidden"></span>
+                </div>
+                <span id="resumo-preco" class="font-bold text-rose-600 text-base whitespace-nowrap">
+                  —
+                </span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3 pb-4 border-b border-rose-100">
+                <div>
+                  <span class="text-[11px] uppercase tracking-wider text-gray-400 font-semibold block">
+                    Data
+                  </span>
+                  <span id="resumo-data" class="font-medium text-gray-800 mt-0.5 block text-xs sm:text-sm">
+                    —
+                  </span>
+                </div>
+                <div>
+                  <span class="text-[11px] uppercase tracking-wider text-gray-400 font-semibold block">
+                    Horário
+                  </span>
+                  <span id="resumo-hora" class="font-medium text-gray-800 mt-0.5 block text-xs sm:text-sm">
+                    —
+                  </span>
+                </div>
+              </div>
+
+              <!-- Mensagem de erro -->
+              <div
+                id="feedback-erro"
+                class="hidden p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2"
+              >
+                <i data-feather="alert-circle" class="w-4 h-4 shrink-0 mt-0.5"></i>
+                <span id="feedback-erro-texto"></span>
+              </div>
+
+              <button
+                type="submit"
+                id="btnSubmit"
+                class="w-full py-3.5 px-6 bg-gradient-to-r from-rose-500 to-rose-600 hover:from-rose-600 hover:to-rose-700 disabled:opacity-60 text-white font-semibold rounded-full shadow-lg shadow-rose-200 transition-all duration-200 transform hover:-translate-y-0.5 flex items-center justify-center gap-2"
+              >
+                <span>Confirmar Agendamento</span>
+                <i data-feather="check-circle" class="w-4 h-4"></i>
+              </button>
+
+              <p class="text-[11px] text-center text-gray-400 leading-relaxed">
+                O pagamento é feito presencialmente na clínica. Você poderá confirmar ou cancelar pelo link enviado no e-mail.
+              </p>
+            </div>
           </div>
 
-          <div id="feedback-erro" class="hidden p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm"></div>
+          <!-- Bloco de informações da clínica -->
+          <div class="bg-white/80 rounded-2xl border border-rose-100 p-5 space-y-3 text-xs text-gray-600">
+            <div class="flex items-start gap-2.5">
+              <i data-feather="map-pin" class="w-4 h-4 text-rose-500 shrink-0 mt-0.5"></i>
+              <span>Rua das Flores, 764 — Floresta, Ibirité - MG</span>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <i data-feather="bell" class="w-4 h-4 text-rose-500 shrink-0 mt-0.5"></i>
+              <span>Enviamos um lembrete automático 24h antes do seu horário.</span>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <i data-feather="shield" class="w-4 h-4 text-rose-500 shrink-0 mt-0.5"></i>
+              <span>Atendimento exclusivo com hora marcada e biossegurança.</span>
+            </div>
+          </div>
+        </aside>
+      </form>
 
-          <button
-            type="submit"
-            id="btnSubmit"
-            class="w-full py-4 bg-rose-500 hover:bg-rose-600 text-white font-semibold rounded-full shadow-lg shadow-rose-200 transition-all duration-300 flex items-center justify-center gap-2"
-          >
-            <span>Confirmar Agendamento</span>
-            <i data-feather="check-circle" class="w-5 h-5"></i>
-          </button>
-        </form>
-      </div>
+      <!-- TELA DE SUCESSO (COMPROVANTE) -->
+      <div id="booking-success" class="hidden max-w-xl mx-auto animate-fade-up">
+        <div class="bg-white rounded-3xl shadow-xl shadow-rose-100/80 border border-rose-100 overflow-hidden">
+          <div class="bg-gradient-to-r from-rose-600 to-rose-500 px-8 py-8 text-center text-white">
+            <div class="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center mx-auto mb-4">
+              <i data-feather="check" class="w-8 h-8 text-white"></i>
+            </div>
+            <h2 class="font-playfair text-3xl font-bold">Agendamento registrado!</h2>
+            <p class="text-rose-100 text-sm mt-2" id="success-subtitle"></p>
+          </div>
 
-      <!-- Tela de Sucesso -->
-      <div id="booking-success" class="hidden bg-white rounded-2xl shadow-lg border border-rose-100 p-8 text-center">
-        <div class="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
-          <i data-feather="check" class="w-8 h-8"></i>
-        </div>
-        <h2 class="font-playfair text-3xl font-bold text-gray-900 mb-2">Agendamento registrado!</h2>
-        <p class="text-gray-600 mb-6" id="success-subtitle"></p>
-        <div id="success-details" class="bg-rose-50 rounded-xl p-5 text-left max-w-md mx-auto mb-6 text-sm space-y-1"></div>
-        <div class="flex flex-col sm:flex-row gap-3 justify-center">
-          <a id="link-gerenciar" href="#" class="px-6 py-3 bg-rose-500 hover:bg-rose-600 text-white rounded-full font-medium">
-            Gerenciar / Cancelar Horário
-          </a>
-          <a href="../index.html" class="px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-full font-medium">
-            Voltar ao Início
-          </a>
+          <div class="p-8 space-y-6">
+            <div
+              id="success-details"
+              class="bg-rose-50/70 rounded-2xl p-5 border border-rose-100 space-y-3 text-sm"
+            ></div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+              <a
+                id="link-gerenciar"
+                href="#"
+                class="flex-1 py-3 px-5 bg-rose-500 hover:bg-rose-600 text-white rounded-full font-semibold text-sm text-center shadow-md shadow-rose-200 transition-colors"
+              >
+                Gerenciar / Cancelar Horário
+              </a>
+              <a
+                href="../index.html"
+                class="flex-1 py-3 px-5 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-full font-medium text-sm text-center transition-colors"
+              >
+                Voltar ao Início
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </main>
@@ -156,150 +412,430 @@
           ? "http://localhost:5000/api"
           : "/api";
 
-      let servicoSelecionadoId = null;
+      let servicosLista = [];
+      let servicoSelecionado = null;
+      let horaSelecionada = "";
 
       function escapeHtml(str) {
         return String(str ?? "")
           .replace(/&/g, "&amp;")
           .replace(/</g, "&lt;")
           .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function normalizeText(str) {
+        return String(str ?? "")
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase();
       }
 
       function formatBRL(v) {
-        return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+        return Number(v || 0).toLocaleString("pt-BR", {
+          style: "currency",
+          currency: "BRL",
+        });
       }
 
-      document.addEventListener("DOMContentLoaded", async () => {
+      function formatDuracao(min) {
+        const m = Number(min || 0);
+        if (m < 60) return `${m} min`;
+        const h = Math.floor(m / 60);
+        const r = m % 60;
+        return r === 0 ? `${h}h` : `${h}h ${r}min`;
+      }
+
+      function formatISOLocal(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+        const d = String(dateObj.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      function calcularHoraFim(horaInicio, duracaoMin) {
+        if (!horaInicio || !duracaoMin) return "";
+        const [h, m] = horaInicio.split(":").map(Number);
+        const total = h * 60 + m + Number(duracaoMin);
+        const fh = String(Math.floor(total / 60)).padStart(2, "0");
+        const fm = String(total % 60).padStart(2, "0");
+        return `${fh}:${fm}`;
+      }
+
+      function formatarDataExtenso(isoDate) {
+        if (!isoDate) return "—";
+        const [y, m, d] = isoDate.split("-").map(Number);
+        const dt = new Date(y, m - 1, d);
+        const texto = dt.toLocaleDateString("pt-BR", {
+          weekday: "short",
+          day: "2-digit",
+          month: "short",
+        });
+        return texto.charAt(0).toUpperCase() + texto.slice(1).replace(".", "");
+      }
+
+      function safeIcon(name) {
+        if (typeof feather !== "undefined" && feather.icons && feather.icons[name]) {
+          return name;
+        }
+        return "star";
+      }
+
+      function aplicarMascaraTelefone(input) {
+        let v = input.value.replace(/\D/g, "").slice(0, 11);
+        if (v.length > 10) {
+          v = v.replace(/^(\d{2})(\d{5})(\d{4})$/, "($1) $2-$3");
+        } else if (v.length > 6) {
+          v = v.replace(/^(\d{2})(\d{4})(\d{0,4})$/, "($1) $2-$3");
+        } else if (v.length > 2) {
+          v = v.replace(/^(\d{2})(\d{0,5})$/, "($1) $2");
+        } else if (v.length > 0) {
+          v = v.replace(/^(\d*)$/, "($1");
+        }
+        input.value = v;
+      }
+
+      function atualizarEtapas() {
+        const p1 = document.getElementById("step-pill-1");
+        const p2 = document.getElementById("step-pill-2");
+        const p3 = document.getElementById("step-pill-3");
+
+        const temServico = Boolean(servicoSelecionado);
+        const temHorario = Boolean(horaSelecionada);
+        const temDados =
+          document.getElementById("nomeCliente").value.trim().length >= 2 &&
+          document.getElementById("emailCliente").value.includes("@") &&
+          document.getElementById("telefoneCliente").value.replace(/\D/g, "").length >= 10;
+
+        const setPill = (el, state) => {
+          if (state === "done") {
+            el.className = "flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500 text-white font-medium shadow-sm transition-all";
+          } else if (state === "active") {
+            el.className = "flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-500 text-white font-medium shadow-sm transition-all";
+          } else {
+            el.className = "flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white text-gray-500 border border-rose-100 font-medium transition-all";
+          }
+        };
+
+        setPill(p1, temServico ? "done" : "active");
+        setPill(p2, temHorario ? "done" : temServico ? "active" : "idle");
+        setPill(p3, temDados && temHorario ? "done" : temHorario ? "active" : "idle");
+      }
+
+      function atualizarResumo() {
+        const dataVal = document.getElementById("dataAgenda").value;
+        const servicoEl = document.getElementById("resumo-servico");
+        const duracaoEl = document.getElementById("resumo-duracao");
+        const precoEl = document.getElementById("resumo-preco");
+        const dataEl = document.getElementById("resumo-data");
+        const horaEl = document.getElementById("resumo-hora");
+
+        if (servicoSelecionado) {
+          servicoEl.textContent = servicoSelecionado.nome;
+          duracaoEl.textContent = `Duração: ${formatDuracao(servicoSelecionado.duracao_min)}`;
+          duracaoEl.classList.remove("hidden");
+          precoEl.textContent = formatBRL(servicoSelecionado.preco);
+        } else {
+          servicoEl.textContent = "Nenhum selecionado";
+          duracaoEl.classList.add("hidden");
+          precoEl.textContent = "—";
+        }
+
+        dataEl.textContent = formatarDataExtenso(dataVal);
+
+        if (horaSelecionada && servicoSelecionado) {
+          const fim = calcularHoraFim(horaSelecionada, servicoSelecionado.duracao_min);
+          horaEl.textContent = `${horaSelecionada} às ${fim}`;
+        } else {
+          horaEl.textContent = "Selecione um horário";
+        }
+
+        atualizarEtapas();
+      }
+
+      function renderQuickDates(selectedISO) {
+        const container = document.getElementById("quick-dates");
+        const hoje = new Date();
+        const diasSemana = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+        const meses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+
+        const botoes = [];
+        for (let i = 0; i < 6; i++) {
+          const dt = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + i);
+          const iso = formatISOLocal(dt);
+          const isSelected = iso === selectedISO;
+          const labelDia = i === 0 ? "Hoje" : i === 1 ? "Amanhã" : diasSemana[dt.getDay()];
+
+          botoes.push(`
+            <button
+              type="button"
+              data-date="${iso}"
+              class="quick-date-btn flex flex-col items-center justify-center py-2.5 px-2 rounded-2xl border transition-all ${
+                isSelected
+                  ? "bg-rose-500 border-rose-500 text-white shadow-md shadow-rose-200"
+                  : "bg-white border-rose-100 text-gray-700 hover:border-rose-300 hover:bg-rose-50/60"
+              }"
+            >
+              <span class="text-[10px] uppercase tracking-wider font-semibold ${isSelected ? "text-rose-100" : "text-gray-400"}">
+                ${labelDia}
+              </span>
+              <span class="text-lg font-bold leading-tight mt-0.5">${String(dt.getDate()).padStart(2, "0")}</span>
+              <span class="text-[10px] ${isSelected ? "text-rose-100" : "text-gray-400"}">${meses[dt.getMonth()]}</span>
+            </button>
+          `);
+        }
+
+        container.innerHTML = botoes.join("");
+        container.querySelectorAll(".quick-date-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.getElementById("dataAgenda").value = btn.dataset.date;
+            renderQuickDates(btn.dataset.date);
+            atualizarResumo();
+            carregarHorariosDisponiveis();
+          });
+        });
+      }
+
+      function renderServicos(filtro = "") {
+        const container = document.getElementById("lista-servicos");
+        const termo = normalizeText(filtro.trim());
+        const filtrados = servicosLista.filter((s) => {
+          if (!termo) return true;
+          return normalizeText(s.nome).includes(termo) || normalizeText(s.descricao).includes(termo);
+        });
+
+        if (!filtrados.length) {
+          container.innerHTML = `<p class="text-sm text-gray-500 col-span-2 text-center py-6">Nenhum procedimento encontrado.</p>`;
+          return;
+        }
+
+        container.innerHTML = filtrados
+          .map((s) => {
+            const selected = servicoSelecionado && servicoSelecionado.id === s.id;
+            const icon = safeIcon(s.icone);
+            return `
+            <button
+              type="button"
+              data-servico-id="${s.id}"
+              class="servico-card text-left p-5 rounded-2xl border-2 transition-all duration-200 relative flex flex-col justify-between group ${
+                selected
+                  ? "border-rose-500 bg-rose-50/60 shadow-md shadow-rose-100"
+                  : "border-gray-100 bg-white hover:border-rose-200 hover:bg-rose-50/20"
+              }"
+            >
+              <div>
+                <div class="flex items-start justify-between gap-3 mb-3">
+                  <div class="w-10 h-10 rounded-xl flex items-center justify-center transition-colors ${
+                    selected
+                      ? "bg-rose-500 text-white"
+                      : "bg-rose-100/80 text-rose-500 group-hover:bg-rose-200/70"
+                  }">
+                    <i data-feather="${icon}" class="w-5 h-5"></i>
+                  </div>
+
+                  <div class="flex items-center gap-2">
+                    <span class="text-sm font-bold text-rose-600">${formatBRL(s.preco)}</span>
+                    <span class="w-5 h-5 rounded-full flex items-center justify-center border transition-all ${
+                      selected
+                        ? "bg-rose-500 border-rose-500 text-white"
+                        : "border-gray-300 bg-white"
+                    }">
+                      ${selected ? '<i data-feather="check" class="w-3 h-3"></i>' : ""}
+                    </span>
+                  </div>
+                </div>
+
+                <h3 class="font-semibold text-gray-900 text-sm sm:text-base leading-snug">
+                  ${escapeHtml(s.nome)}
+                </h3>
+                <p class="text-xs text-gray-500 mt-1.5 leading-relaxed line-clamp-2">
+                  ${escapeHtml(s.descricao)}
+                </p>
+              </div>
+
+              <div class="mt-3 pt-3 border-t border-rose-100/70 flex items-center gap-1.5 text-[11px] font-medium text-gray-500">
+                <i data-feather="clock" class="w-3.5 h-3.5 text-rose-400"></i>
+                <span>${formatDuracao(s.duracao_min)}</span>
+              </div>
+            </button>`;
+          })
+          .join("");
+
+        container.querySelectorAll(".servico-card").forEach((card) => {
+          card.addEventListener("click", () => {
+            const id = Number(card.dataset.servicoId);
+            servicoSelecionado = servicosLista.find((s) => s.id === id) || null;
+            renderServicos(document.getElementById("filtroServico").value);
+            atualizarResumo();
+            carregarHorariosDisponiveis();
+          });
+        });
+
         if (typeof feather !== "undefined") feather.replace();
-
-        const dataInput = document.getElementById("dataAgenda");
-        const hoje = new Date().toISOString().split("T")[0];
-        dataInput.min = hoje;
-        dataInput.value = hoje;
-
-        const params = new URLSearchParams(window.location.search);
-        const preSelected = Number(params.get("servico_id")) || null;
-
-        await carregarServicos(preSelected);
-
-        dataInput.addEventListener("change", carregarHorariosDisponiveis);
-        document.getElementById("formAgendamento").addEventListener("submit", enviarAgendamento);
-      });
+      }
 
       async function carregarServicos(preSelectedId) {
         const container = document.getElementById("lista-servicos");
         try {
           const resp = await fetch(`${API_BASE}/servicos`);
-          const servicos = await resp.json();
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          servicosLista = await resp.json();
 
-          if (!servicos.length) {
-            container.innerHTML = `<p class="text-sm text-red-600 col-span-3">Nenhum serviço ativo no momento.</p>`;
+          if (!servicosLista.length) {
+            container.innerHTML = `<p class="text-sm text-red-600 col-span-2">Nenhum serviço ativo no momento.</p>`;
             return;
           }
 
-          container.innerHTML = servicos
-            .map(
-              (s) => `
-            <label class="cursor-pointer block">
-              <input type="radio" name="servico" value="${s.id}" class="sr-only peer" ${preSelectedId === s.id ? "checked" : ""} />
-              <div class="p-4 rounded-xl border-2 border-gray-200 peer-checked:border-rose-500 peer-checked:bg-rose-50/70 hover:border-rose-300 transition-all h-full">
-                <div class="font-semibold text-gray-800">${escapeHtml(s.nome)}</div>
-                <div class="text-xs text-rose-600 font-medium mt-1">${formatBRL(s.preco)} • ${s.duracao_min} min</div>
-                <p class="text-xs text-gray-500 mt-2">${escapeHtml(s.descricao)}</p>
-              </div>
-            </label>`
-            )
-            .join("");
+          if (preSelectedId) {
+            servicoSelecionado = servicosLista.find((s) => s.id === preSelectedId) || null;
+          }
 
-          container.querySelectorAll('input[name="servico"]').forEach((radio) => {
-            radio.addEventListener("change", (e) => {
-              servicoSelecionadoId = Number(e.target.value);
-              carregarHorariosDisponiveis();
-            });
-          });
+          renderServicos();
+          atualizarResumo();
 
-          if (preSelectedId && servicos.some((s) => s.id === preSelectedId)) {
-            servicoSelecionadoId = preSelectedId;
+          if (servicoSelecionado) {
             carregarHorariosDisponiveis();
           }
         } catch (err) {
-          container.innerHTML = `<p class="text-sm text-red-600 col-span-3">Erro ao conectar com o servidor. Verifique se o backend está rodando.</p>`;
+          container.innerHTML = `
+            <div class="col-span-2 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm">
+              Não foi possível conectar ao servidor para carregar os serviços. Verifique se o backend Flask está ativo.
+            </div>`;
         }
+      }
+
+      function renderGrupoHorarios(titulo, icone, lista) {
+        if (!lista.length) return "";
+        return `
+          <div class="space-y-2.5">
+            <div class="flex items-center gap-1.5 text-xs font-medium text-gray-500">
+              <i data-feather="${icone}" class="w-3.5 h-3.5 text-rose-400"></i>
+              <span>${titulo}</span>
+            </div>
+            <div class="grid grid-cols-3 sm:grid-cols-5 gap-2">
+              ${lista
+                .map(
+                  (h) => `
+                <button
+                  type="button"
+                  data-hora="${h}"
+                  class="slot-btn py-2.5 px-3 text-sm font-medium rounded-xl border border-rose-200/80 bg-white text-gray-800 hover:border-rose-400 hover:bg-rose-50 transition-all"
+                >
+                  ${h}
+                </button>`
+                )
+                .join("")}
+            </div>
+          </div>`;
       }
 
       async function carregarHorariosDisponiveis() {
         const data = document.getElementById("dataAgenda").value;
         const slotsBox = document.getElementById("slots-container");
+        const counterEl = document.getElementById("slots-counter");
         const horaHidden = document.getElementById("horaAgenda");
+
+        horaSelecionada = "";
         horaHidden.value = "";
+        counterEl.classList.add("hidden");
+        atualizarResumo();
 
-        if (!servicoSelecionadoId || !data) return;
+        if (!servicoSelecionado || !data) return;
 
-        slotsBox.innerHTML = `<span class="text-sm text-gray-500">Consultando agenda...</span>`;
+        slotsBox.innerHTML = `
+          <div class="grid grid-cols-3 sm:grid-cols-5 gap-2">
+            <div class="h-10 rounded-xl bg-rose-50 animate-pulse"></div>
+            <div class="h-10 rounded-xl bg-rose-50 animate-pulse"></div>
+            <div class="h-10 rounded-xl bg-rose-50 animate-pulse"></div>
+            <div class="h-10 rounded-xl bg-rose-50 animate-pulse"></div>
+            <div class="h-10 rounded-xl bg-rose-50 animate-pulse"></div>
+          </div>`;
 
         try {
           const resp = await fetch(
-            `${API_BASE}/disponibilidade?data=${encodeURIComponent(data)}&servico_id=${servicoSelecionadoId}`
+            `${API_BASE}/disponibilidade?data=${encodeURIComponent(data)}&servico_id=${servicoSelecionado.id}`
           );
           const info = await resp.json();
 
           if (!resp.ok || !info.disponivel) {
-            slotsBox.innerHTML = `<span class="text-sm text-amber-700 bg-amber-50 px-3 py-2 rounded-lg">${escapeHtml(
-              info.motivo || info.erro || "Sem horários livres nesta data."
-            )}</span>`;
+            slotsBox.innerHTML = `
+              <div class="flex items-start gap-3 p-4 rounded-2xl bg-amber-50 border border-amber-200/80 text-amber-800 text-sm">
+                <i data-feather="calendar" class="w-5 h-5 text-amber-500 shrink-0 mt-0.5"></i>
+                <div>
+                  <p class="font-medium">${escapeHtml(info.motivo || info.erro || "Sem horários livres nesta data.")}</p>
+                  <p class="text-xs text-amber-700/80 mt-0.5">Tente selecionar outro dia acima para ver novas opções.</p>
+                </div>
+              </div>`;
+            if (typeof feather !== "undefined") feather.replace();
             return;
           }
 
-          slotsBox.innerHTML = info.horarios
-            .map(
-              (h) => `
-            <button type="button" data-hora="${h}"
-              class="slot-btn px-3 py-2 text-sm rounded-lg border border-rose-200 text-rose-800 hover:bg-rose-100 transition-colors">
-              ${h}
-            </button>`
-            )
-            .join("");
+          const manha = info.horarios.filter((h) => Number(h.split(":")[0]) < 12);
+          const tarde = info.horarios.filter((h) => Number(h.split(":")[0]) >= 12);
+
+          counterEl.textContent = `${info.horarios.length} horário${info.horarios.length > 1 ? "s" : ""} livre${info.horarios.length > 1 ? "s" : ""}`;
+          counterEl.classList.remove("hidden");
+
+          slotsBox.innerHTML = `
+            <div class="space-y-4">
+              ${renderGrupoHorarios("Manhã", "sunrise", manha)}
+              ${renderGrupoHorarios("Tarde", "sun", tarde)}
+            </div>`;
+
+          if (typeof feather !== "undefined") feather.replace();
 
           slotsBox.querySelectorAll(".slot-btn").forEach((btn) => {
             btn.addEventListener("click", () => {
               slotsBox.querySelectorAll(".slot-btn").forEach((b) => {
-                b.classList.remove("bg-rose-500", "text-white", "border-rose-500");
-                b.classList.add("text-rose-800", "border-rose-200");
+                b.className =
+                  "slot-btn py-2.5 px-3 text-sm font-medium rounded-xl border border-rose-200/80 bg-white text-gray-800 hover:border-rose-400 hover:bg-rose-50 transition-all";
               });
-              btn.classList.add("bg-rose-500", "text-white", "border-rose-500");
-              btn.classList.remove("text-rose-800", "border-rose-200");
-              horaHidden.value = btn.dataset.hora;
+              btn.className =
+                "slot-btn py-2.5 px-3 text-sm font-semibold rounded-xl border border-rose-500 bg-rose-500 text-white shadow-md shadow-rose-200 transition-all";
+
+              horaSelecionada = btn.dataset.hora;
+              horaHidden.value = horaSelecionada;
+              document.getElementById("feedback-erro").classList.add("hidden");
+              atualizarResumo();
             });
           });
         } catch (err) {
-          slotsBox.innerHTML = `<span class="text-sm text-red-600">Falha ao consultar horários.</span>`;
+          slotsBox.innerHTML = `
+            <div class="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm">
+              Falha ao consultar horários disponíveis.
+            </div>`;
         }
+      }
+
+      function mostrarErro(msg) {
+        const erroBox = document.getElementById("feedback-erro");
+        document.getElementById("feedback-erro-texto").textContent = msg;
+        erroBox.classList.remove("hidden");
+        if (typeof feather !== "undefined") feather.replace();
       }
 
       async function enviarAgendamento(e) {
         e.preventDefault();
-        const erroBox = document.getElementById("feedback-erro");
-        erroBox.classList.add("hidden");
+        document.getElementById("feedback-erro").classList.add("hidden");
 
-        const hora_inicio = document.getElementById("horaAgenda").value;
-        if (!servicoSelecionadoId) {
-          mostrarErro("Por favor, escolha um procedimento.");
+        if (!servicoSelecionado) {
+          mostrarErro("Escolha um procedimento no passo 1.");
           return;
         }
-        if (!hora_inicio) {
-          mostrarErro("Por favor, clique em um horário disponível.");
+        if (!horaSelecionada) {
+          mostrarErro("Escolha um horário disponível no passo 2.");
           return;
         }
 
         const btn = document.getElementById("btnSubmit");
         btn.disabled = true;
-        btn.textContent = "Confirmando...";
+        btn.innerHTML = `<span>Confirmando reserva...</span>`;
 
         const body = {
-          servico_id: servicoSelecionadoId,
+          servico_id: servicoSelecionado.id,
           data: document.getElementById("dataAgenda").value,
-          hora_inicio,
+          hora_inicio: horaSelecionada,
           nome: document.getElementById("nomeCliente").value.trim(),
           email: document.getElementById("emailCliente").value.trim(),
           telefone: document.getElementById("telefoneCliente").value.trim(),
@@ -322,33 +858,84 @@
 
           const ag = data.agendamento;
           const [ano, mes, dia] = ag.data.split("-");
-          document.getElementById("booking-card").classList.add("hidden");
+
+          document.getElementById("formAgendamento").classList.add("hidden");
           document.getElementById("booking-success").classList.remove("hidden");
           document.getElementById("success-subtitle").textContent =
-            `Enviamos uma confirmação para ${ag.cliente_email}.`;
+            `Enviamos a confirmação com todos os detalhes para ${ag.cliente_email}.`;
+
           document.getElementById("success-details").innerHTML = `
-            <p><strong>Cliente:</strong> ${escapeHtml(ag.cliente_nome)}</p>
-            <p><strong>Procedimento:</strong> ${escapeHtml(ag.servico_nome)}</p>
-            <p><strong>Data:</strong> ${dia}/${mes}/${ano}</p>
-            <p><strong>Horário:</strong> ${ag.hora_inicio} às ${ag.hora_fim}</p>
-            <p><strong>Valor estimado:</strong> ${formatBRL(ag.preco_no_agendamento)}</p>
+            <div class="flex justify-between py-2 border-b border-rose-200/60">
+              <span class="text-gray-500">Cliente</span>
+              <span class="font-semibold text-gray-900">${escapeHtml(ag.cliente_nome)}</span>
+            </div>
+            <div class="flex justify-between py-2 border-b border-rose-200/60">
+              <span class="text-gray-500">Procedimento</span>
+              <span class="font-semibold text-gray-900">${escapeHtml(ag.servico_nome)}</span>
+            </div>
+            <div class="flex justify-between py-2 border-b border-rose-200/60">
+              <span class="text-gray-500">Data</span>
+              <span class="font-semibold text-gray-900">${dia}/${mes}/${ano}</span>
+            </div>
+            <div class="flex justify-between py-2 border-b border-rose-200/60">
+              <span class="text-gray-500">Horário</span>
+              <span class="font-semibold text-gray-900">${ag.hora_inicio} às ${ag.hora_fim}</span>
+            </div>
+            <div class="flex justify-between pt-2">
+              <span class="text-gray-500">Valor estimado</span>
+              <span class="font-bold text-rose-600 text-base">${formatBRL(ag.preco_no_agendamento)}</span>
+            </div>
           `;
+
           document.getElementById("link-gerenciar").href =
             `gerenciar-agendamento.html?token=${encodeURIComponent(ag.token_publico)}`;
+
+          window.scrollTo({ top: 0, behavior: "smooth" });
           if (typeof feather !== "undefined") feather.replace();
         } catch (err) {
-          mostrarErro("Erro de conexão com o servidor.");
+          mostrarErro("Erro de conexão com o servidor. Tente novamente.");
         } finally {
           btn.disabled = false;
-          btn.textContent = "Confirmar Agendamento";
+          btn.innerHTML = `<span>Confirmar Agendamento</span><i data-feather="check-circle" class="w-4 h-4"></i>`;
+          if (typeof feather !== "undefined") feather.replace();
         }
       }
 
-      function mostrarErro(msg) {
-        const erroBox = document.getElementById("feedback-erro");
-        erroBox.textContent = msg;
-        erroBox.classList.remove("hidden");
-      }
+      document.addEventListener("DOMContentLoaded", async () => {
+        if (typeof feather !== "undefined") feather.replace();
+
+        const hojeISO = formatISOLocal(new Date());
+        const dataInput = document.getElementById("dataAgenda");
+        dataInput.min = hojeISO;
+        dataInput.value = hojeISO;
+
+        renderQuickDates(hojeISO);
+
+        const params = new URLSearchParams(window.location.search);
+        const preSelected = Number(params.get("servico_id")) || null;
+
+        await carregarServicos(preSelected);
+
+        dataInput.addEventListener("change", () => {
+          renderQuickDates(dataInput.value);
+          atualizarResumo();
+          carregarHorariosDisponiveis();
+        });
+
+        document.getElementById("filtroServico").addEventListener("input", (e) => {
+          renderServicos(e.target.value);
+        });
+
+        const telInput = document.getElementById("telefoneCliente");
+        telInput.addEventListener("input", () => {
+          aplicarMascaraTelefone(telInput);
+          atualizarEtapas();
+        });
+
+        document.getElementById("nomeCliente").addEventListener("input", atualizarEtapas);
+        document.getElementById("emailCliente").addEventListener("input", atualizarEtapas);
+        document.getElementById("formAgendamento").addEventListener("submit", enviarAgendamento);
+      });
     </script>
   </body>
 </html>
