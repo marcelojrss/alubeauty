@@ -166,6 +166,7 @@ def listar_agendamentos():
 def atualizar_status_agendamento(agendamento_id: int):
     payload = request.get_json(silent=True) or {}
     novo_status = (payload.get("status") or "").strip().lower()
+    notificar_cliente = bool(payload.get("notificar_cliente", True))
 
     if novo_status not in VALID_STATUSES:
         return jsonify({"erro": f"Status inválido. Use um de: {sorted(VALID_STATUSES)}"}), 400
@@ -191,34 +192,51 @@ def atualizar_status_agendamento(agendamento_id: int):
             return jsonify({"erro": "Agendamento não encontrado."}), 404
 
         booking = dict(row)
+
+        # Evita atualização redundante e disparo duplicado de e-mail
+        if booking["status"] == novo_status:
+            return jsonify({
+                "mensagem": f"O agendamento já está com status '{novo_status}'.",
+                "status": novo_status,
+                "email_enviado": False,
+            })
+
         conn.execute(
             "UPDATE agendamentos SET status = ? WHERE id = ?",
             (novo_status, agendamento_id),
         )
 
-        # Notifica cliente sobre mudança relevante de status
-        if novo_status in ("confirmado", "cancelado"):
-            send_status_update_email(conn, booking, novo_status)
+        email_enviado = False
 
-        # Se concluiu, gera token de avaliação e convida cliente a deixar depoimento
-        if novo_status == "concluido" and not booking["avaliacao_enviada"]:
-            token_av = secrets.token_urlsafe(20)
-            conn.execute(
-                """
-                INSERT OR IGNORE INTO depoimentos
-                    (agendamento_id, cliente_nome, tempo_cliente, token_avaliacao, respondido, aprovado)
-                VALUES (?, ?, 'Cliente verificada', ?, 0, 0)
-                """,
-                (agendamento_id, booking["cliente_nome"], token_av),
-            )
-            send_review_invitation_email(conn, booking, token_av)
-            conn.execute(
-                "UPDATE agendamentos SET avaliacao_enviada = 1 WHERE id = ?",
-                (agendamento_id,),
-            )
+        if notificar_cliente:
+            # Notifica cliente sobre mudança relevante de status
+            if novo_status in ("confirmado", "cancelado"):
+                email_enviado = send_status_update_email(conn, booking, novo_status)
+
+            # Se concluiu, gera token de avaliação e convida cliente a deixar depoimento
+            elif novo_status == "concluido" and not booking["avaliacao_enviada"]:
+                token_av = secrets.token_urlsafe(20)
+                conn.execute(
+                    """
+                    INSERT OR IGNORE INTO depoimentos
+                        (agendamento_id, cliente_nome, tempo_cliente, token_avaliacao, respondido, aprovado)
+                    VALUES (?, ?, 'Cliente verificada', ?, 0, 0)
+                    """,
+                    (agendamento_id, booking["cliente_nome"], token_av),
+                )
+                email_enviado = send_review_invitation_email(conn, booking, token_av)
+                if email_enviado:
+                    conn.execute(
+                        "UPDATE agendamentos SET avaliacao_enviada = 1 WHERE id = ?",
+                        (agendamento_id,),
+                    )
 
         conn.commit()
-        return jsonify({"mensagem": f"Status atualizado para '{novo_status}'.", "status": novo_status})
+        return jsonify({
+            "mensagem": f"Status atualizado para '{novo_status}'.",
+            "status": novo_status,
+            "email_enviado": email_enviado,
+        })
     finally:
         conn.close()
 

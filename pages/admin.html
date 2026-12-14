@@ -261,6 +261,51 @@
       </div>
     </div>
 
+    <!-- MODAL CONFIRMAR ALTERAÇÃO DE STATUS -->
+    <div id="modal-confirmar-status" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+      <div class="bg-white max-w-md w-full rounded-2xl p-6 shadow-xl space-y-5 border border-rose-100">
+        <div class="flex justify-between items-start gap-3">
+          <div>
+            <span class="text-[11px] uppercase tracking-wider font-semibold text-rose-500">Confirmação necessária</span>
+            <h3 class="text-lg font-bold text-gray-900 mt-0.5">Alterar status do agendamento?</h3>
+          </div>
+          <button type="button" onclick="cancelarModalStatus()" class="text-gray-400 hover:text-gray-700 text-2xl leading-none">&times;</button>
+        </div>
+
+        <div class="bg-rose-50/70 rounded-xl p-4 space-y-2 text-sm border border-rose-100">
+          <div class="font-semibold text-gray-900" id="stModalCliente"></div>
+          <div class="text-xs text-gray-600" id="stModalInfo"></div>
+          <div class="flex items-center gap-2 pt-2">
+            <span id="stModalAtual" class="px-2.5 py-1 rounded-full text-xs font-semibold uppercase"></span>
+            <span class="text-gray-400 font-bold">&rarr;</span>
+            <span id="stModalNovo" class="px-2.5 py-1 rounded-full text-xs font-semibold uppercase"></span>
+          </div>
+        </div>
+
+        <div id="stModalAvisoEmail" class="rounded-xl p-3.5 text-xs border"></div>
+
+        <label id="stModalCheckWrapper" class="flex items-start gap-2.5 text-xs text-gray-700 cursor-pointer select-none">
+          <input type="checkbox" id="stModalNotificar" class="mt-0.5 rounded accent-rose-500" checked />
+          <span>
+            <strong class="text-gray-900">Enviar notificação por e-mail para a cliente</strong><br />
+            <span class="text-gray-500">Desmarque se estiver apenas corrigindo um erro interno na agenda.</span>
+          </span>
+        </label>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-gray-100">
+          <button type="button" onclick="cancelarModalStatus()" class="px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium">
+            Voltar
+          </button>
+          <button type="button" id="btnConfirmarStatus" onclick="confirmarTrocaStatus()" class="px-5 py-2 rounded-lg bg-rose-500 hover:bg-rose-600 disabled:opacity-60 text-white text-sm font-semibold">
+            Confirmar alteração
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST DE FEEDBACK -->
+    <div id="admin-toast" class="hidden fixed bottom-6 right-6 z-50 bg-gray-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg max-w-sm"></div>
+
     <!-- MODAL HISTÓRICO DA CLIENTE (CRM) -->
     <div id="modal-historico-cliente" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
       <div class="bg-white max-w-2xl w-full rounded-2xl p-6 shadow-xl space-y-4 max-h-[85vh] flex flex-col">
@@ -293,6 +338,25 @@
 
       let authToken = localStorage.getItem("alu_admin_token") || "";
       let servicosAdminCache = [];
+      let agendaCache = [];
+      let pendingStatusChange = null;
+
+      const STATUS_META = {
+        pendente: { label: "Pendente", badge: "bg-amber-100 text-amber-800" },
+        confirmado: { label: "Confirmado", badge: "bg-blue-100 text-blue-800" },
+        concluido: { label: "Concluído", badge: "bg-emerald-100 text-emerald-800" },
+        cancelado: { label: "Cancelado", badge: "bg-red-100 text-red-700" },
+        faltou: { label: "Faltou", badge: "bg-gray-200 text-gray-700" },
+      };
+
+      let toastTimer = null;
+      function mostrarToast(msg) {
+        const toast = document.getElementById("admin-toast");
+        toast.textContent = msg;
+        toast.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.add("hidden"), 3500);
+      }
 
       function escapeHtml(s) {
         return String(s ?? "")
@@ -469,6 +533,7 @@
 
         const resp = await apiFetch(`/admin/agendamentos?${params.toString()}`);
         const lista = await resp.json();
+        agendaCache = lista;
         const tbody = document.getElementById("tabela-agenda");
 
         if (!lista.length) {
@@ -479,6 +544,7 @@
         tbody.innerHTML = lista
           .map((ag) => {
             const [y, m, d] = ag.data.split("-");
+            const meta = STATUS_META[ag.status] || { label: ag.status, badge: "bg-gray-100 text-gray-700" };
             return `
             <tr>
               <td class="p-4 whitespace-nowrap">
@@ -495,27 +561,169 @@
                 <div class="text-xs text-rose-600">${formatBRL(ag.preco_no_agendamento)}</div>
               </td>
               <td class="p-4">
-                <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-rose-100 text-rose-800 uppercase">${escapeHtml(ag.status)}</span>
+                <span class="px-2.5 py-1 rounded-full text-xs font-semibold uppercase ${meta.badge}">${escapeHtml(meta.label)}</span>
               </td>
-              <td class="p-4">
-                <select onchange="mudarStatus(${ag.id}, this.value)" class="px-2 py-1 border rounded-lg text-xs bg-white">
-                  ${["pendente", "confirmado", "concluido", "cancelado", "faltou"]
-                    .map((st) => `<option value="${st}" ${st === ag.status ? "selected" : ""}>${st}</option>`)
-                    .join("")}
-                </select>
+              <td class="p-4 whitespace-nowrap">
+                <div class="flex items-center gap-2">
+                  <select id="sel-status-${ag.id}"
+                    data-atual="${escapeHtml(ag.status)}"
+                    onchange="onSelectStatusChange(${ag.id})"
+                    class="px-2.5 py-1.5 border border-gray-200 rounded-lg text-xs bg-white focus:border-rose-500 outline-none">
+                    ${Object.entries(STATUS_META)
+                      .map(([val, info]) => `<option value="${val}" ${val === ag.status ? "selected" : ""}>${info.label}</option>`)
+                      .join("")}
+                  </select>
+                  <button type="button"
+                    id="btn-salvar-status-${ag.id}"
+                    onclick="abrirConfirmacaoStatus(${ag.id})"
+                    disabled
+                    class="px-3 py-1.5 rounded-lg text-xs font-medium bg-gray-100 text-gray-400 cursor-not-allowed transition-colors">
+                    Aplicar
+                  </button>
+                </div>
               </td>
             </tr>`;
           })
           .join("");
       }
 
-      window.mudarStatus = async (id, status) => {
-        await apiFetch(`/admin/agendamentos/${id}/status`, {
-          method: "PATCH",
-          body: JSON.stringify({ status }),
-        });
-        carregarAgenda();
+      window.onSelectStatusChange = (id) => {
+        const sel = document.getElementById(`sel-status-${id}`);
+        const btn = document.getElementById(`btn-salvar-status-${id}`);
+        if (!sel || !btn) return;
+
+        const mudou = sel.value !== sel.dataset.atual;
+        btn.disabled = !mudou;
+        if (mudou) {
+          btn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-500 hover:bg-rose-600 text-white cursor-pointer transition-colors";
+        } else {
+          btn.className = "px-3 py-1.5 rounded-lg text-xs font-medium bg-gray-100 text-gray-400 cursor-not-allowed transition-colors";
+        }
       };
+
+      window.abrirConfirmacaoStatus = (id) => {
+        const ag = agendaCache.find((item) => item.id === id);
+        const sel = document.getElementById(`sel-status-${id}`);
+        if (!ag || !sel) return;
+
+        const novoStatus = sel.value;
+        if (novoStatus === ag.status) return;
+
+        pendingStatusChange = { id, ag, novoStatus };
+
+        const [y, m, d] = ag.data.split("-");
+        const atualMeta = STATUS_META[ag.status] || { label: ag.status, badge: "bg-gray-100 text-gray-700" };
+        const novoMeta = STATUS_META[novoStatus] || { label: novoStatus, badge: "bg-gray-100 text-gray-700" };
+
+        document.getElementById("stModalCliente").textContent = `${ag.cliente_nome} (${ag.cliente_email})`;
+        document.getElementById("stModalInfo").textContent = `${ag.servico_nome} • ${d}/${m}/${y} às ${ag.hora_inicio}`;
+
+        const badgeAtual = document.getElementById("stModalAtual");
+        badgeAtual.textContent = atualMeta.label;
+        badgeAtual.className = `px-2.5 py-1 rounded-full text-xs font-semibold uppercase ${atualMeta.badge}`;
+
+        const badgeNovo = document.getElementById("stModalNovo");
+        badgeNovo.textContent = novoMeta.label;
+        badgeNovo.className = `px-2.5 py-1 rounded-full text-xs font-semibold uppercase ${novoMeta.badge}`;
+
+        const aviso = document.getElementById("stModalAvisoEmail");
+        const checkWrap = document.getElementById("stModalCheckWrapper");
+        const checkNotif = document.getElementById("stModalNotificar");
+
+        const enviaEmailPorPadrao =
+          novoStatus === "confirmado" ||
+          novoStatus === "cancelado" ||
+          (novoStatus === "concluido" && !ag.avaliacao_enviada);
+
+        if (novoStatus === "cancelado") {
+          aviso.className = "rounded-xl p-3.5 text-xs border bg-red-50 border-red-200 text-red-800";
+          aviso.innerHTML = `<strong>Atenção:</strong> Ao confirmar, o horário será liberado na agenda e um <strong>e-mail de cancelamento</strong> poderá ser enviado para a cliente.`;
+          checkWrap.classList.remove("hidden");
+          checkNotif.checked = true;
+        } else if (novoStatus === "confirmado") {
+          aviso.className = "rounded-xl p-3.5 text-xs border bg-blue-50 border-blue-200 text-blue-800";
+          aviso.innerHTML = `<strong>Notificação:</strong> Um <strong>e-mail de confirmação de horário</strong> será enviado para a cliente se a opção abaixo estiver marcada.`;
+          checkWrap.classList.remove("hidden");
+          checkNotif.checked = true;
+        } else if (novoStatus === "concluido") {
+          if (ag.avaliacao_enviada) {
+            aviso.className = "rounded-xl p-3.5 text-xs border bg-gray-50 border-gray-200 text-gray-700";
+            aviso.innerHTML = `O convite de avaliação já foi enviado anteriormente para este agendamento. Nenhum novo e-mail será disparado.`;
+            checkWrap.classList.add("hidden");
+            checkNotif.checked = false;
+          } else {
+            aviso.className = "rounded-xl p-3.5 text-xs border bg-emerald-50 border-emerald-200 text-emerald-800";
+            aviso.innerHTML = `<strong>Pós-atendimento:</strong> Um <strong>convite por e-mail para deixar depoimento</strong> será enviado para a cliente se a opção abaixo estiver marcada.`;
+            checkWrap.classList.remove("hidden");
+            checkNotif.checked = true;
+          }
+        } else {
+          aviso.className = "rounded-xl p-3.5 text-xs border bg-gray-50 border-gray-200 text-gray-700";
+          aviso.innerHTML = `Alterar para <strong>${novoMeta.label}</strong> atualiza apenas o controle interno — <strong>nenhum e-mail</strong> será enviado para a cliente.`;
+          checkWrap.classList.add("hidden");
+          checkNotif.checked = false;
+        }
+
+        document.getElementById("modal-confirmar-status").classList.remove("hidden");
+      };
+
+      window.cancelarModalStatus = () => {
+        if (pendingStatusChange) {
+          const { id, ag } = pendingStatusChange;
+          const sel = document.getElementById(`sel-status-${id}`);
+          if (sel) {
+            sel.value = ag.status;
+            onSelectStatusChange(id);
+          }
+        }
+        pendingStatusChange = null;
+        document.getElementById("modal-confirmar-status").classList.add("hidden");
+      };
+
+      window.confirmarTrocaStatus = async () => {
+        if (!pendingStatusChange) return;
+        const { id, novoStatus } = pendingStatusChange;
+        const notificar_cliente = document.getElementById("stModalNotificar").checked;
+        const btn = document.getElementById("btnConfirmarStatus");
+        btn.disabled = true;
+        btn.textContent = "Salvando...";
+
+        try {
+          const resp = await apiFetch(`/admin/agendamentos/${id}/status`, {
+            method: "PATCH",
+            body: JSON.stringify({ status: novoStatus, notificar_cliente }),
+          });
+          const data = await resp.json();
+          if (!resp.ok) {
+            alert(data.erro || "Erro ao atualizar status.");
+            return;
+          }
+
+          pendingStatusChange = null;
+          document.getElementById("modal-confirmar-status").classList.add("hidden");
+          await carregarAgenda();
+
+          const meta = STATUS_META[novoStatus] || { label: novoStatus };
+          mostrarToast(
+            data.email_enviado
+              ? `Status alterado para ${meta.label} e e-mail enviado para a cliente.`
+              : `Status alterado para ${meta.label} (sem envio de e-mail).`
+          );
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Confirmar alteração";
+        }
+      };
+
+      // Fecha modal de status ao clicar no fundo ou apertar ESC
+      document.getElementById("modal-confirmar-status").addEventListener("click", (e) => {
+        if (e.target.id === "modal-confirmar-status") cancelarModalStatus();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !document.getElementById("modal-confirmar-status").classList.contains("hidden")) {
+          cancelarModalStatus();
+        }
+      });
 
       document.getElementById("btnFiltrarAgenda").addEventListener("click", carregarAgenda);
       document.getElementById("btnLimparFiltro").addEventListener("click", () => {
